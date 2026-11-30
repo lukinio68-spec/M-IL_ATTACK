@@ -4693,6 +4693,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
+        // Verifica l'URL esatto nella scheda "Dati" di Firebase Realtime Database
         const firebaseConfig = {
             databaseURL: "https://mail-attack-score-default-rtdb.firebaseio.com/"
         };
@@ -4701,30 +4702,53 @@
         const db = getDatabase(app);
         const recordRef = ref(db, 'globalRecord');
 
+        let latestRemoteScore = 0;
+
         onValue(recordRef, (snapshot) => {
             const val = snapshot.val();
-            if (val && typeof val.score === 'number' && val.score >= highScore) {
-                highScore = val.score;
-                recordHolder = (val.holder || 'NESSUNO').toUpperCase();
-                localStorage.setItem('mailAttack_highScore', String(highScore));
-                localStorage.setItem('mailAttack_recordHolder', recordHolder);
-                if (typeof updateRecordsUI === 'function') {
-                    updateRecordsUI();
+            if (val && typeof val.score === 'number') {
+                latestRemoteScore = val.score;
+                if (val.score >= highScore) {
+                    highScore = val.score;
+                    recordHolder = (val.holder || 'NESSUNO').toUpperCase();
+                    localStorage.setItem('mailAttack_highScore', String(highScore));
+                    localStorage.setItem('mailAttack_recordHolder', recordHolder);
+                    if (typeof updateRecordsUI === 'function') {
+                        updateRecordsUI();
+                    }
                 }
             }
+        }, (err) => {
+            console.warn("Errore lettura record da Firebase:", err);
         });
 
         window.salvaRecordGlobale = function(nuovoPunteggio, nomeGiocatore) {
+            const pts = Number(nuovoPunteggio) || 0;
+            const holder = (nomeGiocatore || 'NESSUNO').toString().trim().toUpperCase().slice(0, 12) || 'NESSUNO';
+            if (pts <= 0 || pts <= latestRemoteScore) return;
+
             runTransaction(recordRef, (currentData) => {
-                if (!currentData || typeof currentData.score !== 'number' || nuovoPunteggio > currentData.score) {
+                if (!currentData || typeof currentData.score !== 'number' || pts > currentData.score) {
                     return {
-                        score: nuovoPunteggio,
-                        holder: (nomeGiocatore || 'NESSUNO').toUpperCase()
+                        score: pts,
+                        holder: holder
                     };
                 }
                 return currentData;
+            }).then((result) => {
+                if (result.committed && result.snapshot.val()) {
+                    const saved = result.snapshot.val();
+                    latestRemoteScore = saved.score;
+                    highScore = saved.score;
+                    recordHolder = saved.holder;
+                    localStorage.setItem('mailAttack_highScore', String(highScore));
+                    localStorage.setItem('mailAttack_recordHolder', recordHolder);
+                    if (typeof updateRecordsUI === 'function') {
+                        updateRecordsUI();
+                    }
+                }
             }).catch((err) => {
-                console.warn("Errore salvataggio record globale:", err);
+                console.warn("Errore salvataggio record globale su Firebase:", err);
             });
         };
     </script>
