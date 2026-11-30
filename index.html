@@ -1125,8 +1125,6 @@
         <button id="btnExit" type="button" class="ctrl-btn ctrl-exit" onclick="exitGame()">🚪 ESCI</button>
     </div>
 
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
@@ -1192,131 +1190,6 @@
         let highScore = parseInt(localStorage.getItem('mailAttack_highScore') || '0', 10);
         let recordHolder = localStorage.getItem('mailAttack_recordHolder') || 'NESSUNO';
         let bestDay = parseInt(localStorage.getItem('mailAttack_bestDay') || '1', 10);
-
-        // === CONFIGURAZIONE RECORD GLOBALE CONdiviso (FIREBASE REALTIME DB) ===
-        // Inserisci qui i dati del tuo progetto Firebase Realtime Database per sincronizzare il record tra tutti i giocatori online.
-        // Finché i campi restano predefiniti, il gioco usa automaticamente il salvataggio locale senza errori.
-        const FIREBASE_CONFIG = {
-            apiKey: "INSERISCI_LA_TUA_API_KEY",
-            authDomain: "INSERISCI_IL_TUO_PROGETTO.firebaseapp.com",
-            databaseURL: "https://INSERISCI_IL_TUO_PROGETTO-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "INSERISCI_IL_TUO_PROGETTO",
-            storageBucket: "INSERISCI_IL_TUO_PROGETTO.appspot.com",
-            messagingSenderId: "000000000000",
-            appId: "1:000000000000:web:0000000000000000000000"
-        };
-
-        let firebaseDb = null;
-        let globalLeaderboard = [];
-
-        function isFirebaseConfigured() {
-            return (
-                typeof firebase !== 'undefined' &&
-                FIREBASE_CONFIG &&
-                FIREBASE_CONFIG.databaseURL &&
-                !FIREBASE_CONFIG.databaseURL.includes('INSERISCI_IL_TUO_PROGETTO')
-            );
-        }
-
-        function initGlobalRecordSync() {
-            if (!isFirebaseConfigured()) return;
-            try {
-                if (!firebase.apps.length) {
-                    firebase.initializeApp(FIREBASE_CONFIG);
-                }
-                firebaseDb = firebase.database();
-
-                // Ascolto in tempo reale sul record globale
-                firebaseDb.ref('mailAttack/record').on('value', (snap) => {
-                    const data = snap.val();
-                    if (!data) return;
-                    const remoteScore = parseInt(data.score || '0', 10);
-                    const remoteHolder = (data.holder || 'NESSUNO').toString().toUpperCase();
-                    const remoteDay = parseInt(data.day || '1', 10);
-
-                    let updated = false;
-                    if (remoteScore > highScore) {
-                        highScore = remoteScore;
-                        recordHolder = remoteHolder;
-                        localStorage.setItem('mailAttack_highScore', String(highScore));
-                        localStorage.setItem('mailAttack_recordHolder', recordHolder);
-                        updated = true;
-                    }
-                    if (remoteDay > bestDay) {
-                        bestDay = remoteDay;
-                        localStorage.setItem('mailAttack_bestDay', String(bestDay));
-                        updated = true;
-                    }
-                    if (updated) {
-                        updateRecordsUI();
-                    }
-                });
-
-                // Ascolto storico ultime partite / classifica
-                firebaseDb.ref('mailAttack/scores').orderByChild('score').limitToLast(10).on('value', (snap) => {
-                    const list = [];
-                    snap.forEach((child) => {
-                        list.push(child.val());
-                    });
-                    list.sort((a, b) => (b.score || 0) - (a.score || 0));
-                    globalLeaderboard = list;
-                });
-            } catch (err) {
-                console.warn('Sincronizzazione Firebase non attiva, uso salvataggio locale:', err);
-                firebaseDb = null;
-            }
-        }
-
-        function saveGlobalScoreEntry(playerName, finalPts, reachedDay, isRecord) {
-            // Salva sempre anche lo storico locale delle partite
-            try {
-                const localHistory = JSON.parse(localStorage.getItem('mailAttack_history') || '[]');
-                localHistory.unshift({
-                    holder: playerName,
-                    score: finalPts,
-                    day: reachedDay,
-                    date: new Date().toISOString()
-                });
-                localStorage.setItem('mailAttack_history', JSON.stringify(localHistory.slice(0, 20)));
-            } catch (e) {}
-
-            if (!firebaseDb) return;
-            try {
-                // Registra la partita nello storico online
-                firebaseDb.ref('mailAttack/scores').push({
-                    holder: playerName,
-                    score: finalPts,
-                    day: reachedDay,
-                    timestamp: firebase.database.ServerValue.TIMESTAMP
-                });
-
-                // Aggiorna in modo atomico (transaction) il record globale se battuto
-                if (isRecord || finalPts >= highScore) {
-                    firebaseDb.ref('mailAttack/record').transaction((current) => {
-                        const currScore = current && typeof current.score === 'number' ? current.score : 0;
-                        const currDay = current && typeof current.day === 'number' ? current.day : 1;
-                        if (finalPts > currScore) {
-                            return {
-                                score: finalPts,
-                                holder: playerName,
-                                day: Math.max(reachedDay, currDay),
-                                updatedAt: firebase.database.ServerValue.TIMESTAMP
-                            };
-                        }
-                        if (reachedDay > currDay && current) {
-                            return {
-                                ...current,
-                                day: reachedDay
-                            };
-                        }
-                        return current;
-                    });
-                }
-            } catch (err) {
-                console.warn('Errore invio punteggio su Firebase:', err);
-            }
-        }
-
 
         const characterProfiles = {
             PATRIZIO: { name: 'PATRIZIO', shirt: '#e11d48', trim: '#fde047', hair: '#3a2a1a', glasses: false },
@@ -3852,7 +3725,6 @@
                     bestDay = level;
                     localStorage.setItem('mailAttack_bestDay', String(bestDay));
                 }
-                saveGlobalScoreEntry(activeChar.name, score, level, isNewRecord);
                 updateRecordsUI();
 
                 document.getElementById('finalScore').textContent = score;
@@ -4799,7 +4671,6 @@
         }
 
         window.onload = function () {
-            initGlobalRecordSync();
             initPatrizio();
             generateBackgroundData();
             drawCharacterPreview();
