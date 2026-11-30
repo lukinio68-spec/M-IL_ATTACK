@@ -3721,6 +3721,9 @@
                     localStorage.setItem('mailAttack_recordHolder', recordHolder);
                     isNewRecord = true;
                 }
+                if (typeof window.salvaRecordGlobale === 'function' && score > 0) {
+                    window.salvaRecordGlobale(score, activeChar.name);
+                }
                 if (level > bestDay) {
                     bestDay = level;
                     localStorage.setItem('mailAttack_bestDay', String(bestDay));
@@ -4683,6 +4686,46 @@
             window.addEventListener('pointerdown', unlockScreenAudio, { once: true });
             window.addEventListener('keydown', unlockScreenAudio, { once: true });
             gameLoop();
+        };
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            databaseURL: "https://mail-attack-score-default-rtdb.firebaseio.com/"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const recordRef = ref(db, 'globalRecord');
+
+        onValue(recordRef, (snapshot) => {
+            const val = snapshot.val();
+            if (val && typeof val.score === 'number' && val.score >= highScore) {
+                highScore = val.score;
+                recordHolder = (val.holder || 'NESSUNO').toUpperCase();
+                localStorage.setItem('mailAttack_highScore', String(highScore));
+                localStorage.setItem('mailAttack_recordHolder', recordHolder);
+                if (typeof updateRecordsUI === 'function') {
+                    updateRecordsUI();
+                }
+            }
+        });
+
+        window.salvaRecordGlobale = function(nuovoPunteggio, nomeGiocatore) {
+            runTransaction(recordRef, (currentData) => {
+                if (!currentData || typeof currentData.score !== 'number' || nuovoPunteggio > currentData.score) {
+                    return {
+                        score: nuovoPunteggio,
+                        holder: (nomeGiocatore || 'NESSUNO').toUpperCase()
+                    };
+                }
+                return currentData;
+            }).catch((err) => {
+                console.warn("Errore salvataggio record globale:", err);
+            });
         };
     </script>
 </body>
