@@ -2,81 +2,3096 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>M@IL ATTACK</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/bangers@latest/latin-400-normal.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/fredoka-one@latest/latin-400-normal.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>M@IL ATTACK - LDM GAME</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            width: 100vw;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow: hidden;
-            padding: 8px;
-            gap: 8px;
+        * {
+            box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
         }
-        #gameContainer {
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #090d16;
+            color: #ffffff;
+            font-family: 'Trebuchet MS', Verdana, Arial, sans-serif;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #gameWrapper {
             position: relative;
             width: 900px;
-            height: 650px;
-            border: 3px solid #ff7b00;
-            border-radius: 18px;
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 123, 0, 0.35), 0 0 60px rgba(56, 189, 248, 0.25);
+            height: 600px;
+            transform-origin: center center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+            border: 3px solid #334155;
+            border-radius: 14px;
             overflow: hidden;
             background: #0f172a;
-            flex-shrink: 0;
         }
-        #gameViewport {
-            position: relative;
-            width: 900px;
-            height: 650px;
-            transform-origin: top left;
-        }
-        #gameCanvas {
+        canvas {
             display: block;
             width: 900px;
-            height: 650px;
-            border-radius: 15px;
+            height: 600px;
             touch-action: none;
         }
-        #crtOverlay {
+        .overlay {
             position: absolute;
             inset: 0;
-            pointer-events: none;
-            z-index: 15;
-            border-radius: 15px;
-        }
-        #startScreen, #gameOverScreen, #pauseScreen, #levelCompleteScreen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 900px;
-            height: 650px;
-            display: flex;
+            background: rgba(9, 13, 22, 0.88);
+            backdrop-filter: blur(4px);
+            display: none;
             flex-direction: column;
-            justify-content: center;
             align-items: center;
-            background:
-                radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.34) 0%, rgba(99, 102, 241, 0.22) 38%, rgba(15, 23, 42, 0.88) 85%),
-                radial-gradient(circle at 12% 14%, rgba(251, 146, 60, 0.26) 0%, transparent 42%),
-                radial-gradient(circle at 88% 14%, rgba(236, 72, 153, 0.24) 0%, transparent 42%),
-                linear-gradient(160deg, #1e3a8a 0%, #312e81 45%, #1e1b4b 78%, #0f172a 100%);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border-radius: 15px;
+            justify-content: center;
             z-index: 20;
-            padding: 18px 24px;
-            overflow: hidden;
+            padding: 20px;
+            text-align: center;
+        }
+        .overlay.active {
+            display: flex;
+        }
+        .panel {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border: 2.5px solid #38bdf8;
+            border-radius: 16px;
+            padding: 22px 28px;
+            max-width: 680px;
+            width: 100%;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+        }
+        .title-bangers {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 1.5px;
+            margin: 0 0 10px 0;
+            color: #fde047;
+            text-shadow: 2px 2px 0 #020617;
+        }
+        .btn {
+            font-family: 'Bangers', cursive;
+            font-size: 20px;
+            letter-spacing: 1px;
+            padding: 10px 24px;
+            border-radius: 10px;
+            border: 2px solid #fde047;
+            background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+            color: #ffffff;
+            cursor: pointer;
+            margin: 6px;
+            text-shadow: 1px 1px 0 #0f172a;
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+        .btn:hover {
+            transform: scale(1.04);
+            filter: brightness(1.1);
+        }
+        .btn-secondary {
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+            border-color: #7dd3fc;
+        }
+        .char-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin: 12px 0;
+        }
+        #charPreviewCanvas {
+            width: 110px;
+            height: 110px;
+            background: #0f172a;
+            border: 2px solid #38bdf8;
+            border-radius: 12px;
+        }
+        .records-box {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1.5px solid #475569;
+            border-radius: 10px;
+            padding: 8px 14px;
+            margin: 10px 0;
+            font-size: 13px;
+        }
+        .badge-rec {
+            display: none;
+            background: #16a34a;
+            color: #ffffff;
+            font-family: 'Bangers', cursive;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        #scoreGapMsg {
+            border: 1.5px solid rgba(248, 113, 113, 0.65);
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        #touchControls {
+            position: absolute;
+            bottom: 12px;
+            left: 14px;
+            right: 14px;
+            display: none;
+            justify-content: space-between;
+            z-index: 15;
+            pointer-events: none;
+        }
+        .touch-group {
+            display: flex;
+            gap: 10px;
             pointer-events: auto;
         }
-        #startScreen {
-            background:
-                radial-gradient(circle at 5
+        .touch-btn {
+            width: 62px;
+            height: 62px;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            background: rgba(15, 23, 42, 0.72);
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameWrapper">
+        <canvas id="gameCanvas" width="900" height="600"></canvas>
+
+        <div id="touchControls">
+            <div class="touch-group">
+                <button id="btnLeft" class="touch-btn" type="button">◀</button>
+                <button id="btnRight" class="touch-btn" type="button">▶</button>
+            </div>
+            <div class="touch-group">
+                <button id="btnFire" class="touch-btn" type="button">🔥</button>
+            </div>
+        </div>
+
+        <div id="startScreen" class="overlay active">
+            <div class="panel">
+                <h1 class="title-bangers" style="font-size: 42px;">M@IL ATTACK</h1>
+                <div style="font-size: 12px; color: #94a3b8; margin-bottom: 8px;">BY LDM • LDM GAME</div>
+                <div class="records-box">
+                    <div>🏆 RECORD: <strong id="startRecordVal">0</strong> (<span id="startRecordHolder">NESSUNO</span>)</div>
+                    <div>📅 MIGLIOR GIORNATA: <strong id="startBestDayVal">1</strong></div>
+                </div>
+                <div class="char-row">
+                    <button class="btn btn-secondary" type="button" onclick="prevCharacter()">◀</button>
+                    <canvas id="charPreviewCanvas" width="110" height="110"></canvas>
+                    <button class="btn btn-secondary" type="button" onclick="nextCharacter()">▶</button>
+                </div>
+                <div id="charNameLabel" style="font-family: 'Bangers', cursive; font-size: 22px; color: #38bdf8;">PATRIZIO</div>
+                <p style="font-size: 13px; color: #cbd5e1; margin: 10px 0;">
+                    Muoviti con <strong>← / →</strong> o <strong>A / D</strong> e spara con <strong>SPAZIO</strong> (o clic/tap).
+                    Tieni premuto per il colpo caricato! Premi <strong>CTRL</strong> per mettere in pausa.
+                </p>
+                <button class="btn" type="button" onclick="startGame()">INIZIA TURNO</button>
+            </div>
+        </div>
+
+        <div id="pauseScreen" class="overlay">
+            <div class="panel">
+                <h2 class="title-bangers" style="font-size: 36px;">PAUSA</h2>
+                <p style="color: #cbd5e1;">Il turno è in pausa. Premi CTRL o il pulsante qui sotto per riprendere.</p>
+                <button class="btn" type="button" onclick="togglePause()">RIPRENDI</button>
+                <button class="btn btn-secondary" type="button" onclick="startGame()">RICOMINCIA</button>
+            </div>
+        </div>
+
+        <div id="levelCompleteScreen" class="overlay">
+            <div class="panel">
+                <div id="lcDayLabel" style="font-size: 12px; color: #38bdf8; letter-spacing: 1px;">TURNO TERMINATO CON SUCCESSO</div>
+                <h2 id="lcTitle" class="title-bangers" style="font-size: 36px;">GIORNATA 1 COMPLETATA!</h2>
+                <p id="lcMessage" style="color: #e2e8f0; line-height: 1.5;"></p>
+                <div class="records-box">
+                    <div>⭐ PUNTEGGIO: <strong id="lcScore">0</strong></div>
+                    <div>➡️ PROSSIMA GIORNATA: <strong id="lcNextDay">2</strong></div>
+                </div>
+                <button class="btn" type="button" onclick="nextDay()">PROSSIMA GIORNATA</button>
+            </div>
+        </div>
+
+        <div id="gameOverScreen" class="overlay">
+            <div class="panel">
+                <div id="newRecordBadge" class="badge-rec">🏆 NUOVO RECORD!</div>
+                <h2 class="title-bangers" style="font-size: 38px; color: #f87171;">CASELLA PIENA!</h2>
+                <p id="gameOverMsg" style="color: #e2e8f0;"></p>
+                <div class="records-box">
+                    <div>💥 PUNTI: <strong id="finalScore">0</strong></div>
+                    <div>📅 GIORNATA: <strong id="dayReachedValue">1</strong></div>
+                </div>
+                <div id="scoreGapMsg"></div>
+                <div id="goBossesLaughGroup" style="font-size: 12px; color: #94a3b8;">DI VINCENZO &amp; DI CARLO ridono della tua casella intasata!</div>
+                <div id="goBossesAngryGroup" style="display: none; font-size: 12px; color: #4ade80;">DI VINCENZO &amp; DI CARLO sono furiosi per il tuo nuovo record!</div>
+                <button class="btn" type="button" onclick="startGame()">RIPROVA</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+
+        const CHARACTER_SCALE = 1.0;
+        const LUCA_OFFSET = 95;
+        const LEVEL_THRESHOLD = 500;
+        const MAIL_OVERFLOW_MAX = 100;
+        const SHOT_COOLDOWN = 160;
+        const CHARGE_TIME_NEEDED = 55;
+
+        const characters = [
+            { name: 'PATRIZIO', shirt: '#0284c7', trim: '#fde047', glasses: false, hair: '#3a2a1a' },
+            { name: 'LUCA', shirt: '#16a34a', trim: '#bbf7d0', glasses: true, hair: '#27272a' },
+            { name: 'ENRICO', shirt: '#9333ea', trim: '#f3e8ff', glasses: false, hair: '#78350f' },
+            { name: 'MARCO', shirt: '#ea580c', trim: '#fef08a', glasses: true, hair: '#1e293b' }
+        ];
+
+        const helperProfiles = [
+            { name: 'Luca', shirt: '#16a34a', trim: '#bbf7d0', glasses: true, hair: '#27272a' },
+            { name: 'Enrico', shirt: '#9333ea', trim: '#f3e8ff', glasses: false, hair: '#78350f' },
+            { name: 'Marco', shirt: '#ea580c', trim: '#fef08a', glasses: true, hair: '#1e293b' }
+        ];
+
+        const senders = ['MAGAZZINO', 'LOGISTICA', 'UFF. ACQUISTI', 'DIREZIONE', 'SEGRETERIA', 'REPARTO IT'];
+        const subjects = [
+            { name: 'Scorte Toner', points: 20, weight: 1 },
+            { name: 'Cavi Rete', points: 15, weight: 1 },
+            { name: 'Pallet Carta', points: 35, weight: 2 },
+            { name: 'Server Rack', points: 60, weight: 4 },
+            { name: 'Monitor 27"', points: 45, weight: 3 },
+            { name: 'Badge Accesso', points: 25, weight: 1 }
+        ];
+
+        const bgImages = [];
+        let shelfItems = [];
+        let selectedCharIndex = 0;
+        let helperIndex = 0;
+        let currentHelperProfile = helperProfiles[0];
+
+        let highScore = parseInt(localStorage.getItem('mailAttack_highScore') || '0', 10) || 0;
+        let recordHolder = localStorage.getItem('mailAttack_recordHolder') || 'NESSUNO';
+        let bestDay = parseInt(localStorage.getItem('mailAttack_bestDay') || '1', 10) || 1;
+
+        let score = 0;
+        let mailOverflow = 0;
+        let level = 1;
+        let frameCount = 0;
+        let warningPulse = 0;
+        let shakeTimer = 0;
+        let ouchTimer = 0;
+        let angryQuote = 'GRRR! BASTA MAIL!';
+        let shieldTimer = 0;
+        let rapidFireTimer = 0;
+        let chargedShotTimer = 0;
+        let lastShot = 0;
+        let comboCount = 0;
+        let comboTimer = 0;
+
+        let cigaretteBreak = null;
+        let cigaretteSpawnedThisLevel = false;
+        let lucaActive = false;
+        let lucaTimer = 0;
+        let lucaBobTimer = 0;
+        let aiutoSpawned = false;
+
+        let emails = [];
+        let fireballs = [];
+        let particles = [];
+        let puffClouds = [];
+        let burningEmails = [];
+        let powerups = [];
+        let floatingTexts = [];
+        let keys = {};
+
+        let gameRunning = false;
+        let gamePaused = false;
+        let levelTransition = false;
+        let endLevelAnim = null;
+
+        let patrizio = { x: W / 2, y: H - 125, speed: 6.5, bobTimer: 0 };
+
+        function initAudio() {}
+        function stopScreenMusic() {}
+        function startBackgroundMusic() {}
+        function stopBackgroundMusic() {}
+        function startScreenMusic() {}
+        function playShootSound() {}
+        function playLevelCompleteSound() {}
+        function playOvationSound() {}
+        function playGameOverSound() {}
+        function playBossLaughSound() {}
+        function playPowerupSound() {}
+        function playOuchSound() {}
+        function playExplosionSound() {}
+        function playBarWarningSound() {}
+
+        function getActiveCharacter() {
+            return characters[selectedCharIndex] || characters[0];
+        }
+
+        function formatDisplayName(name) {
+            if (!name) return '';
+            return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+        }
+
+        function getNextHelperProfile() {
+            const prof = helperProfiles[helperIndex % helperProfiles.length];
+            helperIndex++;
+            return prof;
+        }
+
+        function updateRecordsUI() {
+            const recVal = document.getElementById('startRecordVal');
+            const recHolder = document.getElementById('startRecordHolder');
+            const bestDayEl = document.getElementById('startBestDayVal');
+            if (recVal) recVal.textContent = highScore;
+            if (recHolder) recHolder.textContent = highScore > 0 ? recordHolder : 'NESSUNO';
+            if (bestDayEl) bestDayEl.textContent = bestDay;
+        }
+
+        function drawCharacterPreview() {
+            const pCanvas = document.getElementById('charPreviewCanvas');
+            const lbl = document.getElementById('charNameLabel');
+            if (!pCanvas) return;
+            const pCtx = pCanvas.getContext('2d');
+            const ch = getActiveCharacter();
+            if (lbl) lbl.textContent = ch.name;
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+            pCtx.save();
+            pCtx.fillStyle = ch.shirt;
+            pCtx.beginPath();
+            pCtx.roundRect(28, 56, 54, 40, 10);
+            pCtx.fill();
+            pCtx.fillStyle = '#e8b88a';
+            pCtx.beginPath();
+            pCtx.ellipse(55, 36, 17, 20, 0, 0, Math.PI * 2);
+            pCtx.fill();
+            pCtx.fillStyle = ch.hair;
+            pCtx.beginPath();
+            pCtx.ellipse(55, 22, 17, 9, 0, Math.PI, Math.PI * 2);
+            pCtx.fill();
+            if (ch.glasses) {
+                pCtx.strokeStyle = '#1e293b';
+                pCtx.lineWidth = 2;
+                pCtx.strokeRect(42, 31, 10, 8);
+                pCtx.strokeRect(58, 31, 10, 8);
+            }
+            pCtx.restore();
+        }
+
+        function prevCharacter() {
+            selectedCharIndex = (selectedCharIndex - 1 + characters.length) % characters.length;
+            drawCharacterPreview();
+        }
+
+        function nextCharacter() {
+            selectedCharIndex = (selectedCharIndex + 1) % characters.length;
+            drawCharacterPreview();
+        }
+
+        function initPatrizio() {
+            patrizio = { x: W / 2, y: H - 125, speed: 6.5, bobTimer: 0 };
+        }
+
+        function generateBackgroundData() {
+            shelfItems = [];
+            const boxColors = ['#f59e0b', '#38bdf8', '#4ade80', '#fb923c', '#f472b6'];
+            [18, W - 123].forEach((rackX) => {
+                for (let s = 0; s < 4; s++) {
+                    const sy = 108 + (s + 1) * (340 / 4) - 24;
+                    shelfItems.push({
+                        x: rackX + 14,
+                        y: sy,
+                        w: 28,
+                        h: 18,
+                        color: boxColors[(s + shelfItems.length) % boxColors.length],
+                        type: s % 2
+                    });
+                    shelfItems.push({
+                        x: rackX + 48,
+                        y: sy + 2,
+                        w: 26,
+                        h: 16,
+                        color: boxColors[(s + 2) % boxColors.length],
+                        type: (s + 1) % 2
+                    });
+                }
+            });
+            updateRecordsUI();
+        }
+
+        function resizeGameContainer() {
+            const wrapper = document.getElementById('gameWrapper');
+            if (!wrapper) return;
+            const scale = Math.min(window.innerWidth / W, window.innerHeight / H, 1.35);
+            wrapper.style.transform = `scale(${scale})`;
+            const touchEl = document.getElementById('touchControls');
+            if (touchEl) {
+                touchEl.style.display = ('ontouchstart' in window || navigator.maxTouchPoints > 0) ? 'flex' : 'none';
+            }
+        }
+
+        window.addEventListener('resize', resizeGameContainer);
+
+        function createParticle(x, y, color, count = 10) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: (Math.random() - 0.5) * 6,
+                    size: Math.random() * 5 + 3,
+                    color: color,
+                    life: 1,
+                    decay: Math.random() * 0.04 + 0.02
+                });
+            }
+        }
+
+        function spawnCigaretteBreak() {
+            cigaretteSpawnedThisLevel = true;
+            cigaretteBreak = {
+                x: Math.random() * (W - 120) + 60,
+                y: -40,
+                width: 64,
+                height: 28,
+                speed: 1.5,
+                wobble: Math.random() * Math.PI * 2,
+                wobbleSpeed: 0.03,
+                wobbleAmount: 1.4
+            };
+        }
+
+        function spawnRandomPowerup() {
+            const isCoffee = Math.random() < 0.5;
+            powerups.push({
+                type: isCoffee ? 'coffee' : 'shield',
+                label: isCoffee ? 'CAFFÈ TURBO' : 'FUORI UFFICIO',
+                x: Math.random() * (W - 120) + 60,
+                y: -40,
+                width: 54,
+                height: 40,
+                speed: 1.7,
+                wobble: Math.random() * Math.PI * 2,
+                color: isCoffee ? '#fbbf24' : '#38bdf8',
+                glow: isCoffee ? 'rgba(251, 191, 36, 0.5)' : 'rgba(56, 189, 248, 0.5)'
+            });
+        }
+
+        function triggerCigaretteExplosion(cx, cy) {
+            playExplosionSound();
+            mailOverflow = Math.max(0, mailOverflow - 35);
+            score += 50;
+            addFloatingText(cx, cy - 15, 'PAUSA SIGARETTA! -35 ACCUMULO & +50 PT!', '#fb923c');
+            puffClouds.push({
+                x: cx,
+                y: cy,
+                radius: 14,
+                maxRadius: 56,
+                life: 1,
+                decay: 0.03,
+                puffs: [
+                    { dx: -16, dy: -6, r: 16 },
+                    { dx: 16, dy: -4, r: 15 },
+                    { dx: 0, dy: -14, r: 18 },
+                    { dx: -8, dy: 10, r: 14 },
+                    { dx: 10, dy: 9, r: 14 }
+                ]
+            });
+            emails.forEach(em => {
+                burningEmails.push({
+                    x: em.x,
+                    y: em.y,
+                    width: em.width,
+                    height: em.height,
+                    rotation: em.rotation,
+                    burnLife: 1
+                });
+            });
+            emails = [];
+        }
+
+        function createEmail() {
+            if (!aiutoSpawned && score >= 120 && !lucaActive) {
+                aiutoSpawned = true;
+                const prof = getNextHelperProfile();
+                return {
+                    x: Math.random() * (W - 120) + 60,
+                    y: -60,
+                    width: 96,
+                    height: 50,
+                    speed: 1.8,
+                    sender: 'AIUTO ' + prof.name.toUpperCase(),
+                    items: ['RINFORZO'],
+                    points: 40,
+                    weight: 1,
+                    rotation: (Math.random() - 0.5) * 0.2,
+                    wobble: Math.random() * Math.PI * 2,
+                    wobbleSpeed: 0.025,
+                    wobbleAmount: Math.random() * 1.5 + 0.5,
+                    color: '#22c55e',
+                    glow: true,
+                    isHelp: true,
+                    helperProfile: prof
+                };
+            }
+
+            if (Math.random() < 0.14) {
+                return {
+                    x: Math.random() * (W - 100) + 50,
+                    y: -60,
+                    width: 86,
+                    height: 46,
+                    speed: 2.0 + Math.random() * 0.8 + (level - 1) * 0.2,
+                    sender: 'SPAM VIRUS',
+                    items: ['NON SPARARE!'],
+                    points: 25,
+                    weight: 2,
+                    rotation: (Math.random() - 0.5) * 0.3,
+                    wobble: Math.random() * Math.PI * 2,
+                    wobbleSpeed: 0.04,
+                    wobbleAmount: 2.0,
+                    color: '#a855f7',
+                    glow: true,
+                    isSpam: true
+                };
+            }
+
+            let numItems = Math.random() < 0.3 ? Math.floor(Math.random() * 3) + 2 : 1;
+            let items = [];
+            let totalPoints = 0;
+            let totalWeight = 0;
+
+            for (let i = 0; i < numItems; i++) {
+                let item = subjects[Math.floor(Math.random() * subjects.length)];
+                items.push(item.name);
+                totalPoints += item.points;
+                totalWeight += item.weight;
+            }
+
+            let sender = senders[Math.floor(Math.random() * senders.length)];
+            let baseSpeed = level >= 2 ? 2.4 : 1.6;
+            let speed = (baseSpeed + Math.random() * 1.4 + (level - 1) * 0.35) * (totalWeight > 3 ? 0.8 : 1);
+
+            return {
+                x: Math.random() * (W - 100) + 50,
+                y: -60,
+                width: 82 + numItems * 8,
+                height: 46 + numItems * 4,
+                speed: speed,
+                sender: sender,
+                items: items,
+                points: totalPoints,
+                weight: totalWeight,
+                rotation: (Math.random() - 0.5) * 0.25,
+                wobble: Math.random() * Math.PI * 2,
+                wobbleSpeed: Math.random() * 0.03 + 0.01,
+                wobbleAmount: Math.random() * 1.5 + 0.5,
+                color: totalWeight > 4 ? '#ef4444' : totalWeight > 2 ? '#f97316' : '#facc15',
+                glow: totalWeight > 3
+            };
+        }
+
+        function createFireball(x, y, charged = false) {
+            return {
+                x: x,
+                y: y,
+                radius: charged ? 16 : 8,
+                speed: charged ? 12 : 10,
+                charged: charged,
+                pierceLeft: charged ? 4 : 1,
+                trail: []
+            };
+        }
+
+        function createFireParticle(x, y) {
+            particles.push({
+                x: x,
+                y: y,
+                vx: (Math.random() - 0.5) * 3,
+                vy: (Math.random() - 0.5) * 3 - 1,
+                size: Math.random() * 5 + 3,
+                color: Math.random() > 0.5 ? '#f97316' : '#fde047',
+                life: 1,
+                decay: Math.random() * 0.05 + 0.03,
+                isFire: true
+            });
+        }
+
+        function addFloatingText(x, y, text, color) {
+            floatingTexts.push({
+                x: x,
+                y: y,
+                text: text,
+                color: color,
+                life: 1,
+                vy: -2
+            });
+        }
+
+        const warehouseThemes = [
+            {
+                skyTop: '#38bdf8', skyBot: '#bae6fd',
+                wallTop: '#cbd5e1', wallBot: '#94a3b8',
+                beamColor: '#475569', shelfRack: '#0284c7',
+                floorTop: '#475569', floorBot: '#334155',
+                stripeA: '#facc15', stripeB: '#1e293b',
+                forkliftColor: '#f59e0b', beltColor: '#0ea5e9'
+            },
+            {
+                skyTop: '#818cf8', skyBot: '#e0e7ff',
+                wallTop: '#c7d2fe', wallBot: '#a5b4fc',
+                beamColor: '#3730a3', shelfRack: '#4f46e5',
+                floorTop: '#312e81', floorBot: '#1e1b4b',
+                stripeA: '#38bdf8', stripeB: '#0f172a',
+                forkliftColor: '#ec4899', beltColor: '#6366f1'
+            },
+            {
+                skyTop: '#fb923c', skyBot: '#fed7aa',
+                wallTop: '#e2e8f0', wallBot: '#cbd5e1',
+                beamColor: '#334155', shelfRack: '#ea580c',
+                floorTop: '#3f3f46', floorBot: '#27272a',
+                stripeA: '#facc15', stripeB: '#18181b',
+                forkliftColor: '#eab308', beltColor: '#f97316'
+            },
+            {
+                skyTop: '#34d399', skyBot: '#d1fae5',
+                wallTop: '#d1fae5', wallBot: '#a7f3d0',
+                beamColor: '#065f46', shelfRack: '#059669',
+                floorTop: '#1e293b', floorBot: '#0f172a',
+                stripeA: '#4ade80', stripeB: '#064e3b',
+                forkliftColor: '#10b981', beltColor: '#14b8a6'
+            },
+            {
+                skyTop: '#f472b6', skyBot: '#fce7f3',
+                wallTop: '#f1f5f9', wallBot: '#e2e8f0',
+                beamColor: '#6b21a8', shelfRack: '#9333ea',
+                floorTop: '#3b0764', floorBot: '#1e1b4b',
+                stripeA: '#f472b6', stripeB: '#1e1b4b',
+                forkliftColor: '#f97316', beltColor: '#a855f7'
+            },
+            {
+                skyTop: '#facc15', skyBot: '#fef08a',
+                wallTop: '#e2e8f0', wallBot: '#cbd5e1',
+                beamColor: '#1e293b', shelfRack: '#dc2626',
+                floorTop: '#334155', floorBot: '#1e1b4b',
+                stripeA: '#fbbf24', stripeB: '#0f172a',
+                forkliftColor: '#ef4444', beltColor: '#eab308'
+            },
+            {
+                skyTop: '#22d3ee', skyBot: '#cffafe',
+                wallTop: '#cffafe', wallBot: '#a5f3fc',
+                beamColor: '#155e75', shelfRack: '#0891b2',
+                floorTop: '#164e63', floorBot: '#083344',
+                stripeA: '#22d3ee', stripeB: '#0f172a',
+                forkliftColor: '#f97316', beltColor: '#06b6d4'
+            },
+            {
+                skyTop: '#f43f5e', skyBot: '#ffe4e6',
+                wallTop: '#fecdd3', wallBot: '#fda4af',
+                beamColor: '#881337', shelfRack: '#e11d48',
+                floorTop: '#4c0519', floorBot: '#1e1b4b',
+                stripeA: '#fb7185', stripeB: '#1e1b4b',
+                forkliftColor: '#facc15', beltColor: '#f43f5e'
+            },
+            {
+                skyTop: '#a3e635', skyBot: '#ecfccb',
+                wallTop: '#d9f99d', wallBot: '#bef264',
+                beamColor: '#365314', shelfRack: '#65a30d',
+                floorTop: '#1a2e05', floorBot: '#0f172a',
+                stripeA: '#a3e635', stripeB: '#1a2e05',
+                forkliftColor: '#0284c7', beltColor: '#84cc16'
+            },
+            {
+                skyTop: '#c084fc', skyBot: '#f3e8ff',
+                wallTop: '#e9d5ff', wallBot: '#d8b4fe',
+                beamColor: '#4c1d95', shelfRack: '#7e22ce',
+                floorTop: '#2e1065', floorBot: '#0f172a',
+                stripeA: '#fde047', stripeB: '#2e1065',
+                forkliftColor: '#38bdf8', beltColor: '#a855f7'
+            }
+        ];
+
+        function drawWarehouseShelf(x, y, w, h, shelves, rackColor) {
+            ctx.fillStyle = rackColor;
+            ctx.fillRect(x, y, 7, h);
+            ctx.fillRect(x + w - 7, y, 7, h);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = 1.5;
+            let stepH = h / shelves;
+            for (let s = 0; s < shelves; s++) {
+                let sy = y + s * stepH;
+                ctx.beginPath();
+                ctx.moveTo(x + 7, sy);
+                ctx.lineTo(x + w - 7, sy + stepH);
+                ctx.moveTo(x + w - 7, sy);
+                ctx.lineTo(x + 7, sy + stepH);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fb923c';
+                ctx.fillRect(x, sy + stepH - 6, w, 6);
+                ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                ctx.fillRect(x, sy + stepH - 6, w, 2);
+            }
+        }
+
+        function drawCardboardBox(x, y, w, h, color, hasFragile = false) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 3);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.78)';
+            ctx.fillRect(x + w * 0.42, y, w * 0.16, h);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x + 4, y + 4, Math.min(12, w * 0.3), Math.min(7, h * 0.28));
+
+            if (hasFragile && w >= 24 && h >= 18) {
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x + w - 11, y + h - 9, 7, 5);
+            }
+        }
+
+        function drawPallet(x, y, w) {
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(x, y, w, 5);
+            ctx.fillRect(x, y + 10, w, 4);
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(x + 3, y + 5, 8, 5);
+            ctx.fillRect(x + w / 2 - 4, y + 5, 8, 5);
+            ctx.fillRect(x + w - 11, y + 5, 8, 5);
+        }
+
+        function drawForklift(x, y, color) {
+            ctx.save();
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(x + 56, y - 48, 5, 58);
+            ctx.fillRect(x + 63, y - 44, 4, 54);
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(x + 67, y + 4, 28, 4);
+
+            drawPallet(x + 68, y - 10, 30);
+            drawCardboardBox(x + 70, y - 32, 26, 22, '#eab308', true);
+
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.roundRect(x, y - 18, 56, 24, 6);
+            ctx.fill();
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(x + 12, y - 18);
+            ctx.lineTo(x + 16, y - 44);
+            ctx.lineTo(x + 46, y - 44);
+            ctx.lineTo(x + 50, y - 18);
+            ctx.stroke();
+
+            let blink = Math.sin(frameCount * 0.15) > 0;
+            ctx.fillStyle = blink ? '#fbbf24' : '#f97316';
+            ctx.beginPath();
+            ctx.arc(x + 30, y - 48, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(x + 14, y + 8, 9, 0, Math.PI * 2);
+            ctx.arc(x + 44, y + 8, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.arc(x + 14, y + 8, 4, 0, Math.PI * 2);
+            ctx.arc(x + 44, y + 8, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawConveyorBelt(x, y, w, accentColor) {
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(x + 14, y + 14, 8, 36);
+            ctx.fillRect(x + w - 22, y + 14, 8, 36);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, 16, 8);
+            ctx.fill();
+            ctx.strokeStyle = accentColor;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            let offset = (frameCount * 1.2) % 16;
+            ctx.fillStyle = '#94a3b8';
+            for (let rx = x + 10 + offset; rx < x + w - 10; rx += 16) {
+                ctx.beginPath();
+                ctx.arc(rx, y + 8, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            let boxSlide = (frameCount * 0.9) % (w - 40);
+            drawCardboardBox(x + 10 + boxSlide, y - 20, 26, 20, '#f59e0b', false);
+        }
+
+        function drawBackground() {
+            let bgIndex = (level - 1) % bgImages.length;
+            let img = bgImages[bgIndex];
+
+            if (img && img.complete && img.naturalWidth > 0) {
+                let scale = Math.max(W / img.width, H / img.height);
+                let newW = img.width * scale;
+                let newH = img.height * scale;
+                let offsetX = (W - newW) / 2;
+                let offsetY = (H - newH) / 2;
+                ctx.drawImage(img, offsetX, offsetY, newW, newH);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+                ctx.fillRect(0, 0, W, H);
+                return;
+            }
+
+            const theme = warehouseThemes[(level - 1) % warehouseThemes.length];
+
+            let wallGrad = ctx.createLinearGradient(0, 0, 0, H - 170);
+            wallGrad.addColorStop(0, theme.wallTop);
+            wallGrad.addColorStop(1, theme.wallBot);
+            ctx.fillStyle = wallGrad;
+            ctx.fillRect(0, 0, W, H - 170);
+
+            ctx.fillStyle = theme.beamColor;
+            ctx.fillRect(0, 0, W, 24);
+            ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+            ctx.lineWidth = 2;
+            for (let tx = 0; tx < W; tx += 60) {
+                ctx.beginPath();
+                ctx.moveTo(tx, 24);
+                ctx.lineTo(tx + 30, 52);
+                ctx.lineTo(tx + 60, 24);
+                ctx.stroke();
+            }
+
+            [185, 555].forEach((winX, idx) => {
+                let winW = 160;
+                let winH = 85;
+                let winY = 92;
+                let skyGrad = ctx.createLinearGradient(winX, winY, winX, winY + winH);
+                skyGrad.addColorStop(0, theme.skyTop);
+                skyGrad.addColorStop(1, theme.skyBot);
+                ctx.fillStyle = skyGrad;
+                ctx.beginPath();
+                ctx.roundRect(winX, winY, winW, winH, 8);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                let cloudShift = Math.sin(frameCount * 0.01 + idx) * 8;
+                ctx.beginPath();
+                ctx.arc(winX + 45 + cloudShift, winY + 34, 13, 0, Math.PI * 2);
+                ctx.arc(winX + 60 + cloudShift, winY + 30, 16, 0, Math.PI * 2);
+                ctx.arc(winX + 76 + cloudShift, winY + 35, 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(winX, winY, winW, winH);
+                ctx.beginPath();
+                ctx.moveTo(winX + winW / 2, winY);
+                ctx.lineTo(winX + winW / 2, winY + winH);
+                ctx.moveTo(winX, winY + winH / 2);
+                ctx.lineTo(winX + winW, winY + winH / 2);
+                ctx.stroke();
+            });
+
+            let doorX = W / 2 - 75;
+            let doorY = 235;
+            let doorW = 150;
+            let doorH = H - 170 - doorY;
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.roundRect(doorX - 6, doorY - 6, doorW + 12, doorH + 6, 6);
+            ctx.fill();
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(doorX, doorY, doorW, doorH);
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2;
+            for (let sy = doorY + 14; sy < doorY + doorH; sy += 14) {
+                ctx.beginPath();
+                ctx.moveTo(doorX, sy);
+                ctx.lineTo(doorX + doorW, sy);
+                ctx.stroke();
+            }
+
+            drawWarehouseShelf(18, 108, 105, 340, 4, theme.shelfRack);
+            drawWarehouseShelf(W - 123, 108, 105, 340, 4, theme.shelfRack);
+
+            shelfItems.forEach(item => {
+                drawCardboardBox(item.x, item.y, item.w, item.h, item.color, item.type === 1);
+            });
+
+            drawConveyorBelt(145, H - 220, 185, theme.beltColor);
+            drawForklift(W - 265, H - 184, theme.forkliftColor);
+
+            drawPallet(140, H - 184, 58);
+            drawCardboardBox(144, H - 208, 24, 24, '#f59e0b', true);
+            drawCardboardBox(170, H - 204, 24, 20, '#38bdf8', false);
+
+            let floorY = H - 170;
+            let floorGrad = ctx.createLinearGradient(0, floorY, 0, H);
+            floorGrad.addColorStop(0, theme.floorTop);
+            floorGrad.addColorStop(1, theme.floorBot);
+            ctx.fillStyle = floorGrad;
+            ctx.fillRect(0, floorY, W, 170);
+
+            const stripeW = 24;
+            for (let sx = 0; sx < W; sx += stripeW) {
+                ctx.fillStyle = (Math.floor(sx / stripeW) % 2 === 0) ? theme.stripeA : theme.stripeB;
+                ctx.fillRect(sx, floorY, stripeW, 10);
+            }
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([24, 18]);
+            ctx.beginPath();
+            ctx.moveTo(30, H - 62);
+            ctx.lineTo(W - 30, H - 62);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function drawWorkerCharacter(px, py, bobVal, hurtTimer, shirtColor, trimColor, isOvertime = false, hasGlasses = false, hairColor = '#3a2a1a') {
+            let bob = Math.sin(bobVal) * 2;
+            let drawX = px;
+            let drawY = py + bob;
+
+            let hurtShake = 0;
+            let angerLevel = 0;
+            if (hurtTimer > 0) {
+                hurtShake = (Math.random() - 0.5) * 6;
+                angerLevel = Math.min(1, hurtTimer / 35);
+                drawX += hurtShake;
+            }
+
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.scale(CHARACTER_SCALE, CHARACTER_SCALE);
+            ctx.translate(-px, -py);
+
+            if (isOvertime && hurtTimer <= 0) {
+                let auraPulse = Math.sin(frameCount * 0.25) * 6 + 46;
+                let auraGrad = ctx.createRadialGradient(drawX, drawY - 15, 10, drawX, drawY - 15, auraPulse);
+                auraGrad.addColorStop(0, 'rgba(255, 220, 50, 0.55)');
+                auraGrad.addColorStop(0.6, 'rgba(255, 120, 0, 0.3)');
+                auraGrad.addColorStop(1, 'rgba(255, 80, 0, 0)');
+                ctx.fillStyle = auraGrad;
+                ctx.beginPath();
+                ctx.arc(drawX, drawY - 15, auraPulse, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (angerLevel > 0) {
+                let ragePulse = Math.sin(frameCount * 0.5) * 5 + 48;
+                let rageGrad = ctx.createRadialGradient(drawX, drawY - 22, 8, drawX, drawY - 22, ragePulse);
+                rageGrad.addColorStop(0, `rgba(255, 40, 40, ${0.45 * angerLevel})`);
+                rageGrad.addColorStop(0.7, `rgba(255, 100, 0, ${0.25 * angerLevel})`);
+                rageGrad.addColorStop(1, 'rgba(255, 0, 0, 0)');
+                ctx.fillStyle = rageGrad;
+                ctx.beginPath();
+                ctx.arc(drawX, drawY - 22, ragePulse, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            let bodyGrad = ctx.createLinearGradient(drawX - 20, drawY - 25, drawX + 20, drawY + 20);
+            bodyGrad.addColorStop(0, shirtColor);
+            bodyGrad.addColorStop(0.5, shadeColor(shirtColor, -30));
+            bodyGrad.addColorStop(1, shadeColor(shirtColor, -60));
+            ctx.fillStyle = bodyGrad;
+            ctx.beginPath();
+            ctx.moveTo(drawX - 20, drawY + 22);
+            ctx.quadraticCurveTo(drawX - 24, drawY - 8, drawX - 18, drawY - 22);
+            ctx.quadraticCurveTo(drawX - 8, drawY - 28, drawX, drawY - 26);
+            ctx.quadraticCurveTo(drawX + 8, drawY - 28, drawX + 18, drawY - 22);
+            ctx.quadraticCurveTo(drawX + 24, drawY - 8, drawX + 20, drawY + 22);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = trimColor;
+            ctx.beginPath();
+            ctx.moveTo(drawX - 10, drawY - 24);
+            ctx.lineTo(drawX, drawY - 12);
+            ctx.lineTo(drawX + 10, drawY - 24);
+            ctx.quadraticCurveTo(drawX, drawY - 28, drawX - 10, drawY - 24);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#f0f0f0';
+            for (let i = 0; i < 4; i++) {
+                ctx.beginPath();
+                ctx.arc(drawX, drawY - 8 + i * 7, 1.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            let skinColor = angerLevel > 0
+                ? `rgb(${Math.min(255, 232 + Math.floor(angerLevel * 23))}, ${Math.max(55, 184 - Math.floor(angerLevel * 125))}, ${Math.max(55, 138 - Math.floor(angerLevel * 85))})`
+                : '#e8b88a';
+
+            ctx.fillStyle = skinColor;
+            ctx.beginPath();
+            ctx.roundRect(drawX - 7, drawY - 32, 14, 10, 3);
+            ctx.fill();
+
+            ctx.fillStyle = skinColor;
+            ctx.beginPath();
+            ctx.ellipse(drawX, drawY - 42, 14, 16, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(drawX - 14, drawY - 42, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(drawX + 14, drawY - 42, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = hairColor || '#3a2a1a';
+            ctx.beginPath();
+            ctx.ellipse(drawX, drawY - 50, 14, 10, 0, Math.PI, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(drawX - 13, drawY - 50, 3, 8);
+            ctx.fillRect(drawX + 10, drawY - 50, 3, 8);
+            ctx.beginPath();
+            ctx.ellipse(drawX, drawY - 54, 12, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#1a0a00';
+            ctx.lineWidth = angerLevel > 0 ? 2.5 : 1.8;
+            if (angerLevel > 0) {
+                ctx.beginPath();
+                ctx.moveTo(drawX - 10, drawY - 50);
+                ctx.lineTo(drawX - 2, drawY - 45);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(drawX + 10, drawY - 50);
+                ctx.lineTo(drawX + 2, drawY - 45);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#990000';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(drawX + 6, drawY - 53);
+                ctx.lineTo(drawX + 8, drawY - 50);
+                ctx.lineTo(drawX + 11, drawY - 52);
+                ctx.moveTo(drawX + 8, drawY - 50);
+                ctx.lineTo(drawX + 6, drawY - 48);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(drawX - 9, drawY - 47);
+                ctx.lineTo(drawX - 3, drawY - 47);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(drawX + 3, drawY - 47);
+                ctx.lineTo(drawX + 9, drawY - 47);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(drawX - 5, drawY - 43, 3.2, 3.6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(drawX + 5, drawY - 43, 3.2, 3.6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = angerLevel > 0 ? '#990000' : '#4a3020';
+            ctx.beginPath();
+            ctx.arc(drawX - 5, drawY - 43, angerLevel > 0 ? 1.4 : 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(drawX + 5, drawY - 43, angerLevel > 0 ? 1.4 : 1.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (hasGlasses) {
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1.6;
+                ctx.strokeRect(drawX - 9.5, drawY - 47, 7.5, 6.5);
+                ctx.strokeRect(drawX + 2, drawY - 47, 7.5, 6.5);
+                ctx.beginPath();
+                ctx.moveTo(drawX - 2, drawY - 44);
+                ctx.lineTo(drawX + 2, drawY - 44);
+                ctx.stroke();
+            }
+
+            if (angerLevel > 0) {
+                let steamRise = (frameCount * 1.5) % 18;
+                ctx.fillStyle = `rgba(255, 255, 255, ${0.75 * angerLevel})`;
+                ctx.beginPath();
+                ctx.arc(drawX - 16, drawY - 54 - steamRise, 4, 0, Math.PI * 2);
+                ctx.arc(drawX + 16, drawY - 54 - steamRise, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (hurtTimer > 12) {
+                let alpha = Math.min(1, (hurtTimer - 12) / 15);
+                ctx.save();
+                ctx.font = 'bold 17px Bangers, cursive';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                let tw = ctx.measureText(angryQuote).width;
+                let tx = Math.max(tw / 2 + 12, Math.min(W - tw / 2 - 12, drawX));
+                ctx.translate(tx, drawY - 78);
+                ctx.rotate(-0.04);
+                ctx.strokeStyle = `rgba(0, 0, 0, ${alpha})`;
+                ctx.lineWidth = 3.5;
+                ctx.strokeText(angryQuote, 0, 0);
+                ctx.fillStyle = `rgba(255, 70, 70, ${alpha})`;
+                ctx.fillText(angryQuote, 0, 0);
+                ctx.restore();
+            }
+
+            if (angerLevel > 0) {
+                let fistBounce = Math.sin(frameCount * 0.6) * 3;
+                ctx.fillStyle = shirtColor;
+                ctx.beginPath();
+                ctx.moveTo(drawX - 18, drawY - 20);
+                ctx.quadraticCurveTo(drawX - 30, drawY - 26, drawX - 32, drawY - 40 + fistBounce);
+                ctx.lineTo(drawX - 24, drawY - 40 + fistBounce);
+                ctx.quadraticCurveTo(drawX - 22, drawY - 24, drawX - 14, drawY - 16);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = skinColor;
+                ctx.beginPath();
+                ctx.arc(drawX - 28, drawY - 43 + fistBounce, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = shirtColor;
+                ctx.beginPath();
+                ctx.moveTo(drawX + 18, drawY - 20);
+                ctx.quadraticCurveTo(drawX + 30, drawY - 26, drawX + 32, drawY - 40 - fistBounce);
+                ctx.lineTo(drawX + 24, drawY - 40 - fistBounce);
+                ctx.quadraticCurveTo(drawX + 22, drawY - 24, drawX + 14, drawY - 16);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = skinColor;
+                ctx.beginPath();
+                ctx.arc(drawX + 28, drawY - 43 - fistBounce, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.fillStyle = shirtColor;
+                ctx.beginPath();
+                ctx.moveTo(drawX - 18, drawY - 20);
+                ctx.quadraticCurveTo(drawX - 28, drawY - 15, drawX - 30, drawY - 2);
+                ctx.lineTo(drawX - 24, drawY - 2);
+                ctx.quadraticCurveTo(drawX - 22, drawY - 12, drawX - 14, drawY - 16);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = trimColor;
+                ctx.fillRect(drawX - 30, drawY - 5, 8, 4);
+
+                ctx.fillStyle = shirtColor;
+                ctx.beginPath();
+                ctx.moveTo(drawX + 18, drawY - 20);
+                ctx.quadraticCurveTo(drawX + 28, drawY - 15, drawX + 30, drawY - 2);
+                ctx.lineTo(drawX + 24, drawY - 2);
+                ctx.quadraticCurveTo(drawX + 22, drawY - 12, drawX + 14, drawY - 16);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = trimColor;
+                ctx.fillRect(drawX + 22, drawY - 5, 8, 4);
+
+                ctx.fillStyle = skinColor;
+                ctx.beginPath();
+                ctx.arc(drawX - 26, drawY + 2, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(drawX + 26, drawY + 2, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function drawDeskFor(px, py, nameText) {
+            let deskX = px - 100;
+            let deskY = py + 20;
+            let deskW = 200;
+            let deskH = 12;
+            let deskFrontH = 75;
+
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.scale(CHARACTER_SCALE, CHARACTER_SCALE);
+            ctx.translate(-px, -py);
+
+            let topGrad = ctx.createLinearGradient(deskX, deskY, deskX, deskY + deskH);
+            topGrad.addColorStop(0, '#a07848');
+            topGrad.addColorStop(0.6, '#7a5830');
+            topGrad.addColorStop(1, '#5a3f20');
+            ctx.fillStyle = topGrad;
+            ctx.fillRect(deskX, deskY, deskW, deskH);
+
+            let frontGrad = ctx.createLinearGradient(deskX, deskY + deskH, deskX, deskY + deskH + deskFrontH);
+            frontGrad.addColorStop(0, '#5a3a1a');
+            frontGrad.addColorStop(0.5, '#3a2510');
+            frontGrad.addColorStop(1, '#1a1008');
+            ctx.fillStyle = frontGrad;
+            ctx.fillRect(deskX, deskY + deskH, deskW, deskFrontH);
+
+            let drawerX = deskX + 30;
+            let drawerY = deskY + deskH + 8;
+            let drawerW = deskW - 60;
+            let drawerH = 30;
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(drawerX, drawerY, drawerW, drawerH);
+
+            ctx.fillStyle = '#c9a84a';
+            ctx.beginPath();
+            ctx.roundRect(px - 12, drawerY + drawerH / 2 - 1.5, 24, 3, 1.5);
+            ctx.fill();
+
+            let plateW = 130;
+            let plateH = 28;
+            let plateX = px - plateW / 2;
+            let plateY = deskY + deskH + drawerH + 10;
+
+            ctx.fillStyle = '#c9a84a';
+            ctx.beginPath();
+            ctx.roundRect(plateX, plateY, plateW, plateH, 5);
+            ctx.fill();
+
+            ctx.fillStyle = '#1a1008';
+            ctx.beginPath();
+            ctx.roundRect(plateX + 2, plateY + 2, plateW - 4, plateH - 4, 4);
+            ctx.fill();
+
+            ctx.font = 'bold 17px Bangers, cursive';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffd700';
+            ctx.fillText(nameText, px, plateY + plateH / 2 + 1);
+
+            ctx.restore();
+        }
+
+        function drawCharacterEffects(cx, cy) {
+            if (shieldTimer > 0) {
+                ctx.save();
+                let pulse = Math.sin(frameCount * 0.25) * 4 + 54;
+                let shieldGrad = ctx.createRadialGradient(cx, cy - 8, 12, cx, cy - 8, pulse);
+                shieldGrad.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+                shieldGrad.addColorStop(0.75, 'rgba(56, 189, 248, 0.32)');
+                shieldGrad.addColorStop(1, 'rgba(186, 230, 253, 0.65)');
+                ctx.fillStyle = shieldGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy - 8, pulse, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#7dd3fc';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            if (gameRunning && !gamePaused && !levelTransition && chargedShotTimer > 12) {
+                let chargeRatio = Math.min(1, chargedShotTimer / CHARGE_TIME_NEEDED);
+                ctx.save();
+                ctx.translate(cx, cy - 36);
+                ctx.strokeStyle = chargeRatio >= 1 ? '#38bdf8' : 'rgba(253, 224, 71, 0.8)';
+                ctx.lineWidth = chargeRatio >= 1 ? 3.5 : 2.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, 8 + chargeRatio * 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * chargeRatio);
+                ctx.stroke();
+                if (chargeRatio >= 1) {
+                    ctx.fillStyle = 'rgba(125, 211, 252, 0.55)';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 9 + Math.sin(frameCount * 0.4) * 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function drawPatrizio() {
+            const activeChar = getActiveCharacter();
+            let isOvertime = comboCount >= 5;
+            drawCharacterEffects(patrizio.x, patrizio.y);
+            drawWorkerCharacter(
+                patrizio.x,
+                patrizio.y,
+                patrizio.bobTimer,
+                ouchTimer,
+                activeChar.shirt,
+                activeChar.trim,
+                isOvertime,
+                activeChar.glasses,
+                activeChar.hair
+            );
+        }
+
+        function drawLuca() {
+            let isOvertime = comboCount >= 5;
+            const lucaX = patrizio.x + LUCA_OFFSET;
+            drawCharacterEffects(lucaX, patrizio.y);
+            drawWorkerCharacter(
+                lucaX,
+                patrizio.y,
+                lucaBobTimer,
+                ouchTimer,
+                currentHelperProfile.shirt,
+                currentHelperProfile.trim,
+                isOvertime,
+                currentHelperProfile.glasses,
+                currentHelperProfile.hair
+            );
+        }
+
+        function drawDesk() {
+            const activeChar = getActiveCharacter();
+            drawDeskFor(patrizio.x, patrizio.y, activeChar.name);
+            if (lucaActive) {
+                drawDeskFor(patrizio.x + LUCA_OFFSET, patrizio.y, currentHelperProfile.name);
+            }
+        }
+
+        function drawCigaretteBreak(cig) {
+            ctx.save();
+            ctx.translate(cig.x, cig.y);
+
+            let pulse = Math.sin(frameCount * 0.16) * 3 + 35;
+            let glow = ctx.createRadialGradient(0, 0, 6, 0, 0, pulse);
+            glow.addColorStop(0, 'rgba(251, 146, 60, 0.6)');
+            glow.addColorStop(0.6, 'rgba(239, 68, 68, 0.25)');
+            glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(0, 0, pulse, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.rotate(-0.32);
+
+            let filterGrad = ctx.createLinearGradient(-24, -5, -24, 5);
+            filterGrad.addColorStop(0, '#fb923c');
+            filterGrad.addColorStop(0.5, '#ea580c');
+            filterGrad.addColorStop(1, '#c2410c');
+            ctx.fillStyle = filterGrad;
+            ctx.beginPath();
+            ctx.roundRect(-24, -4.5, 13, 9, [4, 0, 0, 4]);
+            ctx.fill();
+
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-11, -4.5, 2, 9);
+
+            let paperGrad = ctx.createLinearGradient(-9, -4.5, -9, 4.5);
+            paperGrad.addColorStop(0, '#ffffff');
+            paperGrad.addColorStop(0.7, '#f1f5f9');
+            paperGrad.addColorStop(1, '#cbd5e1');
+            ctx.fillStyle = paperGrad;
+            ctx.fillRect(-9, -4.5, 26, 9);
+
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(17, -4.5, 3, 9);
+
+            let emberGlow = 0.75 + Math.sin(frameCount * 0.35) * 0.25;
+            ctx.fillStyle = `rgba(239, 68, 68, ${emberGlow})`;
+            ctx.beginPath();
+            ctx.roundRect(20, -4.5, 4, 9, [0, 4, 4, 0]);
+            ctx.fill();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(22, 0, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.roundRect(-24, -4.5, 48, 9, 4);
+            ctx.stroke();
+
+            for (let s = 0; s < 3; s++) {
+                let phase = (frameCount * 0.08 + s * 1.1) % 3;
+                let sy = -8 - phase * 9;
+                let sx = 21 + Math.sin(frameCount * 0.14 + s * 2) * 4;
+                let alpha = Math.max(0, 0.75 - phase * 0.24);
+                ctx.fillStyle = `rgba(248, 250, 252, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, 3.2 + phase * 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+
+            const tagText = 'PAUSA!';
+            ctx.font = 'bold 12px "Trebuchet MS", Arial, sans-serif';
+            const tagW = ctx.measureText(tagText).width + 14;
+            const tagH = 18;
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath();
+            ctx.roundRect(-tagW / 2, 15, tagW, tagH, 5);
+            ctx.fill();
+            ctx.strokeStyle = '#ea580c';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#9a3412';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(tagText, 0, 15 + tagH / 2 + 0.5);
+
+            ctx.restore();
+        }
+
+        function drawPowerup(pu) {
+            ctx.save();
+            ctx.translate(pu.x, pu.y);
+
+            let pulse = Math.sin(frameCount * 0.16) * 3 + 35;
+            let glow = ctx.createRadialGradient(0, 0, 6, 0, 0, pulse);
+            glow.addColorStop(0, pu.glow || 'rgba(56, 189, 248, 0.5)');
+            glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(0, 0, pulse, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (pu.type === 'coffee') {
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.ellipse(0, 11, 21, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.arc(12, 0, 6.5, -Math.PI * 0.45, Math.PI * 0.45);
+                ctx.stroke();
+
+                let cupGrad = ctx.createLinearGradient(-13, -10, 13, 10);
+                cupGrad.addColorStop(0, '#ffffff');
+                cupGrad.addColorStop(1, '#e2e8f0');
+                ctx.fillStyle = cupGrad;
+                ctx.beginPath();
+                ctx.roundRect(-13, -10, 26, 21, [2, 2, 10, 10]);
+                ctx.fill();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(-12, -2, 24, 4);
+
+                ctx.fillStyle = '#451a03';
+                ctx.beginPath();
+                ctx.ellipse(0, -10, 12, 3.8, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#fef08a';
+                ctx.lineWidth = 2;
+                let sOff = Math.sin(frameCount * 0.16) * 3;
+                ctx.beginPath();
+                ctx.moveTo(-4, -15);
+                ctx.quadraticCurveTo(-7 + sOff, -22, -3, -28);
+                ctx.moveTo(4, -15);
+                ctx.quadraticCurveTo(7 - sOff, -22, 3, -28);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde047';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-18, -14);
+                ctx.lineTo(-23, -4);
+                ctx.lineTo(-18, -4);
+                ctx.lineTo(-21, 5);
+                ctx.lineTo(-13, -6);
+                ctx.lineTo(-18, -6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else {
+                let shieldGrad = ctx.createLinearGradient(0, -18, 0, 14);
+                shieldGrad.addColorStop(0, '#7dd3fc');
+                shieldGrad.addColorStop(0.5, '#0284c7');
+                shieldGrad.addColorStop(1, '#1e3a8a');
+                ctx.fillStyle = shieldGrad;
+                ctx.beginPath();
+                ctx.moveTo(0, -18);
+                ctx.lineTo(17, -12);
+                ctx.lineTo(15, 2);
+                ctx.quadraticCurveTo(10, 12, 0, 16);
+                ctx.quadraticCurveTo(-10, 12, -15, 2);
+                ctx.lineTo(-17, -12);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = '#e0f2fe';
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+                ctx.beginPath();
+                ctx.moveTo(0, -15);
+                ctx.lineTo(13, -10);
+                ctx.lineTo(11, 0);
+                ctx.lineTo(0, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.8;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-6, -1);
+                ctx.lineTo(-1, 4);
+                ctx.lineTo(7, -5);
+                ctx.stroke();
+            }
+
+            ctx.font = 'bold 12px "Trebuchet MS", Arial, sans-serif';
+            const tagW = ctx.measureText(pu.label).width + 14;
+            const tagH = 18;
+            const isCoffee = pu.type === 'coffee';
+            ctx.fillStyle = isCoffee ? '#fef9c3' : '#e0f2fe';
+            ctx.beginPath();
+            ctx.roundRect(-tagW / 2, 15, tagW, tagH, 5);
+            ctx.fill();
+            ctx.strokeStyle = isCoffee ? '#d97706' : '#0284c7';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = isCoffee ? '#78350f' : '#0c4a6e';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(pu.label, 0, 15 + tagH / 2 + 0.5);
+
+            ctx.restore();
+        }
+
+        function drawEmail(email) {
+            ctx.save();
+            ctx.translate(email.x, email.y);
+            ctx.rotate(email.rotation + Math.sin(email.wobble) * 0.05);
+
+            if (email.glow) {
+                ctx.shadowColor = email.color;
+                ctx.shadowBlur = 15;
+            }
+
+            if (email.isSpam) {
+                ctx.fillStyle = '#2e1065';
+                ctx.beginPath();
+                ctx.roundRect(-email.width / 2, -email.height / 2, email.width, email.height, 6);
+                ctx.fill();
+                ctx.strokeStyle = '#c084fc';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = '#e879f9';
+                ctx.font = 'bold 10px "Trebuchet MS", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('☠️ SPAM VIRUS', 0, -7);
+
+                ctx.fillStyle = '#fef08a';
+                ctx.font = 'bold 9px "Trebuchet MS", Arial, sans-serif';
+                ctx.fillText('NON SPARARE!', 0, 9);
+                ctx.restore();
+                return;
+            }
+
+            let envGrad = ctx.createLinearGradient(-email.width / 2, -email.height / 2, email.width / 2, email.height / 2);
+            envGrad.addColorStop(0, '#ffffff');
+            envGrad.addColorStop(1, '#f1f5f9');
+            ctx.fillStyle = envGrad;
+            ctx.beginPath();
+            ctx.roundRect(-email.width / 2, -email.height / 2, email.width, email.height, 6);
+            ctx.fill();
+
+            ctx.strokeStyle = email.color;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.moveTo(-email.width / 2, -email.height / 2);
+            ctx.lineTo(0, -email.height / 2 + 12);
+            ctx.lineTo(email.width / 2, -email.height / 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = email.color;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+
+            let senderBarY = -email.height / 2 + 13;
+            let senderBarH = 13;
+
+            ctx.fillStyle = email.color;
+            ctx.beginPath();
+            ctx.roundRect(-email.width / 2 + 3, senderBarY, email.width - 6, senderBarH, 3);
+            ctx.fill();
+
+            ctx.font = 'bold 9px "Trebuchet MS", Verdana, Arial, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(email.sender, 0, senderBarY + senderBarH / 2 + 0.5);
+
+            let itemText = email.items.join(', ');
+            if (itemText.length > 15) {
+                itemText = itemText.substring(0, 13) + '...';
+            }
+            ctx.font = 'bold 8.5px "Trebuchet MS", Verdana, Arial, sans-serif';
+            ctx.fillStyle = '#1e293b';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(itemText, 0, -email.height / 2 + 36);
+
+            if (email.weight > 3) {
+                ctx.fillStyle = '#dc2626';
+                ctx.font = 'bold 9px "Trebuchet MS", Verdana, Arial, sans-serif';
+                ctx.fillText('URGENTE!', 0, email.height / 2 - 5);
+            } else if (email.weight > 1) {
+                ctx.fillStyle = '#d97706';
+                ctx.font = 'bold 8px "Trebuchet MS", Verdana, Arial, sans-serif';
+                ctx.fillText('⚡ ' + email.points + ' pt', 0, email.height / 2 - 5);
+            }
+
+            ctx.restore();
+        }
+
+        function drawBurningEmail(email) {
+            ctx.save();
+            ctx.translate(email.x, email.y);
+            ctx.rotate(email.rotation);
+            ctx.globalAlpha = email.burnLife;
+
+            let burnGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, email.width / 2);
+            burnGrad.addColorStop(0, '#fb923c');
+            burnGrad.addColorStop(0.5, '#ef4444');
+            burnGrad.addColorStop(1, '#0f172a');
+            ctx.fillStyle = burnGrad;
+            ctx.beginPath();
+            ctx.roundRect(-email.width / 2, -email.height / 2, email.width, email.height, 6);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawPuffClouds() {
+            for (let i = puffClouds.length - 1; i >= 0; i--) {
+                let pc = puffClouds[i];
+                pc.radius += (pc.maxRadius - pc.radius) * 0.14;
+                pc.life -= pc.decay;
+                if (pc.life <= 0) {
+                    puffClouds.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.translate(pc.x, pc.y);
+                ctx.globalAlpha = pc.life;
+                let scale = pc.radius / 26;
+
+                pc.puffs.forEach(p => {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(p.dx * scale, p.dy * scale, p.r * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.5;
+                ctx.font = 'bold 16px Bangers, cursive';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.strokeText('PUF!', 0, 0);
+                ctx.fillText('PUF!', 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function drawFireball(fb) {
+            fb.trail.forEach((t) => {
+                const safeLife = Math.max(0, t.life);
+                if (safeLife <= 0) return;
+                ctx.globalAlpha = safeLife;
+                let grad = ctx.createRadialGradient(t.x, t.y, 0, t.x, t.y, fb.radius * safeLife);
+                if (fb.charged) {
+                    grad.addColorStop(0, '#ffffff');
+                    grad.addColorStop(0.5, '#38bdf8');
+                    grad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+                } else {
+                    grad.addColorStop(0, '#fef08a');
+                    grad.addColorStop(0.5, '#f97316');
+                    grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+                }
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(t.x, t.y, fb.radius * safeLife, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            let mainGrad = ctx.createRadialGradient(fb.x, fb.y, 0, fb.x, fb.y, fb.radius);
+            if (fb.charged) {
+                mainGrad.addColorStop(0, '#ffffff');
+                mainGrad.addColorStop(0.4, '#7dd3fc');
+                mainGrad.addColorStop(0.8, '#0284c7');
+                mainGrad.addColorStop(1, '#1e3a8a');
+            } else {
+                mainGrad.addColorStop(0, '#ffffff');
+                mainGrad.addColorStop(0.3, '#fef08a');
+                mainGrad.addColorStop(0.7, '#f97316');
+                mainGrad.addColorStop(1, '#dc2626');
+            }
+            ctx.fillStyle = mainGrad;
+            ctx.beginPath();
+            ctx.arc(fb.x, fb.y, fb.radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawCenteredStatusText(text, x, y, width, height, color, blinking) {
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(x, y, width, height, 6);
+            ctx.fill();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            let fontSize = 14;
+            ctx.font = `bold ${fontSize}px Bangers, cursive`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            let metrics = ctx.measureText(text.toUpperCase());
+            while (metrics.width > width - 16 && fontSize > 9) {
+                fontSize--;
+                ctx.font = `bold ${fontSize}px Bangers, cursive`;
+                metrics = ctx.measureText(text.toUpperCase());
+            }
+
+            let alpha = blinking ? (Math.sin(warningPulse * 3) * 0.3 + 0.7) : 1;
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.fillText(text.toUpperCase(), x + width / 2, y + height / 2 + 1);
+            ctx.restore();
+        }
+
+        function drawHUD() {
+            const topY = 12;
+            const sideMargin = 14;
+            const sideBoxW = 264;
+            const boxH = 66;
+            const gap = 12;
+
+            let leftX = sideMargin;
+            let fillRatio = Math.min(1, mailOverflow / MAIL_OVERFLOW_MAX);
+
+            let leftGrad = ctx.createLinearGradient(leftX, topY, leftX, topY + boxH);
+            leftGrad.addColorStop(0, 'rgba(15, 23, 42, 0.94)');
+            leftGrad.addColorStop(1, 'rgba(30, 41, 59, 0.94)');
+            ctx.fillStyle = leftGrad;
+            ctx.beginPath();
+            ctx.roundRect(leftX, topY, sideBoxW, boxH, 12);
+            ctx.fill();
+
+            ctx.strokeStyle = '#fb923c';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            let leftBarColor = '#16a34a';
+            let blinking = false;
+            if (fillRatio >= 0.75) {
+                leftBarColor = '#dc2626';
+                blinking = true;
+            } else if (fillRatio >= 0.35) {
+                leftBarColor = '#ea580c';
+            }
+
+            let innerPad = 10;
+            let barW = sideBoxW - innerPad * 2;
+            drawCenteredStatusText('RICHIESTE ACCUMULATE', leftX + innerPad, topY + 8, barW, 22, leftBarColor, blinking);
+
+            let progY = topY + 36;
+            let progH = 20;
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.roundRect(leftX + innerPad, progY, barW, progH, 6);
+            ctx.fill();
+
+            if (fillRatio > 0) {
+                let fillColor = fillRatio < 0.35 ? '#22c55e' : fillRatio < 0.75 ? '#f97316' : '#ef4444';
+                ctx.fillStyle = fillColor;
+                ctx.beginPath();
+                ctx.roundRect(leftX + innerPad + 2, progY + 2, (barW - 4) * fillRatio, progH - 4, 4);
+                ctx.fill();
+            }
+
+            ctx.strokeStyle = leftBarColor;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(leftX + innerPad, progY, barW, progH, 6);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px Bangers, cursive';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(Math.floor(mailOverflow) + ' / ' + MAIL_OVERFLOW_MAX, leftX + sideBoxW / 2, progY + progH / 2 + 1);
+
+            let centerX = leftX + sideBoxW + gap;
+            let centerW = W - (sideMargin + sideBoxW + gap) * 2;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+            ctx.beginPath();
+            ctx.roundRect(centerX, topY, centerW, boxH, 12);
+            ctx.fill();
+            ctx.strokeStyle = '#fb923c';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.font = 'bold 26px Bangers, cursive';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            let titleGrad = ctx.createLinearGradient(centerX + 20, 0, centerX + centerW - 20, 0);
+            titleGrad.addColorStop(0, '#38bdf8');
+            titleGrad.addColorStop(0.28, '#fde047');
+            titleGrad.addColorStop(0.58, '#fb923c');
+            titleGrad.addColorStop(0.84, '#f43f5e');
+            titleGrad.addColorStop(1, '#c084fc');
+            ctx.strokeStyle = '#020617';
+            ctx.lineWidth = 4;
+            ctx.strokeText('M@IL ATTACK', W / 2, topY + 17);
+            ctx.fillStyle = titleGrad;
+            ctx.fillText('M@IL ATTACK', W / 2, topY + 17);
+            ctx.restore();
+
+            ctx.font = 'bold 9.5px Bangers, cursive';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillText('🎮 LDM GAME', W / 2, topY + 31);
+
+            ctx.font = 'bold 16px Bangers, cursive';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillText('PUNTI: ' + score, W / 2, topY + 45);
+
+            ctx.font = 'bold 10.5px Bangers, cursive';
+            ctx.fillStyle = '#7dd3fc';
+            const recName = highScore > 0 ? recordHolder : 'NESSUNO';
+            ctx.fillText('🏆 REC: ' + highScore + ' (' + recName + ')', W / 2, topY + 58);
+
+            let rightX = W - sideMargin - sideBoxW;
+            let levelBase = (level - 1) * LEVEL_THRESHOLD;
+            let levelProgress = Math.max(0, score - levelBase);
+            let levelRatio = Math.min(1, levelProgress / LEVEL_THRESHOLD);
+
+            ctx.fillStyle = leftGrad;
+            ctx.beginPath();
+            ctx.roundRect(rightX, topY, sideBoxW, boxH, 12);
+            ctx.fill();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            let rightBarColor = levelRatio < 0.35 ? '#dc2626' : levelRatio < 0.75 ? '#ea580c' : '#16a34a';
+            drawCenteredStatusText('RICHIESTE EVASE', rightX + innerPad, topY + 8, barW, 22, rightBarColor, false);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.roundRect(rightX + innerPad, progY, barW, progH, 6);
+            ctx.fill();
+
+            if (levelRatio > 0) {
+                let rightFillColor = levelRatio < 0.35 ? '#ef4444' : levelRatio < 0.75 ? '#f97316' : '#22c55e';
+                ctx.fillStyle = rightFillColor;
+                ctx.beginPath();
+                ctx.roundRect(rightX + innerPad + 2, progY + 2, (barW - 4) * levelRatio, progH - 4, 4);
+                ctx.fill();
+            }
+
+            ctx.strokeStyle = rightBarColor;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(rightX + innerPad, progY, barW, progH, 6);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px Bangers, cursive';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(Math.min(LEVEL_THRESHOLD, levelProgress) + ' / ' + LEVEL_THRESHOLD, rightX + sideBoxW / 2, progY + progH / 2 + 1);
+        }
+
+        function drawDayBadge() {
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.beginPath();
+            ctx.roundRect(14, 86, 132, 28, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            ctx.font = 'bold 15px Bangers, cursive';
+            ctx.fillStyle = '#38bdf8';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('GIORNATA ' + level, 80, 101);
+            ctx.restore();
+        }
+
+        function drawActivePowerupBadges() {
+            let badgeY = 86;
+            if (shieldTimer > 0) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(2, 132, 199, 0.9)';
+                ctx.beginPath();
+                ctx.roundRect(W - 186, badgeY, 172, 26, 8);
+                ctx.fill();
+                ctx.strokeStyle = '#bae6fd';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.font = 'bold 13px Bangers, cursive';
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.fillText('🛡️ FUORI UFFICIO (' + Math.ceil(shieldTimer / 60) + 's)', W - 100, badgeY + 17);
+                ctx.restore();
+                badgeY += 32;
+            }
+            if (rapidFireTimer > 0) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(217, 119, 6, 0.92)';
+                ctx.beginPath();
+                ctx.roundRect(W - 186, badgeY, 172, 26, 8);
+                ctx.fill();
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.font = 'bold 13px Bangers, cursive';
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.fillText('☕ CAFFÈ TURBO (' + Math.ceil(rapidFireTimer / 60) + 's)', W - 100, badgeY + 17);
+                ctx.restore();
+            }
+        }
+
+        function drawCombo() {
+            if (comboCount <= 1) return;
+            ctx.save();
+            ctx.font = 'bold 22px Bangers, cursive';
+            ctx.textAlign = 'center';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 4;
+            let text = 'COMBO x' + comboCount + '!';
+            ctx.strokeText(text, W / 2, 102);
+            ctx.fillStyle = comboCount >= 5 ? '#fde047' : '#fb923c';
+            ctx.fillText(text, W / 2, 102);
+            ctx.restore();
+        }
+
+        function drawParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= p.decay;
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function drawFloatingTexts() {
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                let ft = floatingTexts[i];
+                ft.y += ft.vy;
+                ft.life -= 0.022;
+                if (ft.life <= 0) {
+                    floatingTexts.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = ft.life;
+                ctx.font = 'bold 16px Bangers, cursive';
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 3.5;
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+        }
+
+        function shadeColor(color, percent) {
+            let num = parseInt(color.replace('#', ''), 16);
+            let amt = Math.round(2.55 * percent);
+            let R = Math.max(0, Math.min(255, (num >> 16) + amt));
+            let G = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + amt));
+            let B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
+            return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+        }
+
+        function shoot() {
+            if (!gameRunning || gamePaused || levelTransition) return;
+            const now = performance.now();
+            const cooldown = rapidFireTimer > 0 ? 90 : SHOT_COOLDOWN;
+            if (now - lastShot < cooldown) return;
+
+            const isCharged = chargedShotTimer >= CHARGE_TIME_NEEDED;
+            chargedShotTimer = 0;
+            lastShot = now;
+
+            playShootSound(isCharged);
+            fireballs.push(createFireball(patrizio.x, patrizio.y - 34, isCharged));
+            createFireParticle(patrizio.x, patrizio.y - 34);
+
+            if (lucaActive) {
+                const lucaX = patrizio.x + LUCA_OFFSET;
+                fireballs.push(createFireball(lucaX, patrizio.y - 34, isCharged));
+                createFireParticle(lucaX, patrizio.y - 34);
+            }
+        }
+
+        function checkDayCompletion() {
+            if (score >= level * LEVEL_THRESHOLD && !levelTransition && !endLevelAnim) {
+                levelTransition = true;
+                playLevelCompleteSound();
+                playOvationSound();
+                startEndLevelAnimation('win', () => {
+                    const activeChar = getActiveCharacter();
+                    document.getElementById('lcTitle').textContent = 'GIORNATA ' + level + ' COMPLETATA!';
+                    document.getElementById('lcDayLabel').textContent = 'TURNO TERMINATO CON SUCCESSO';
+                    document.getElementById('lcMessage').innerHTML =
+                        'Ottimo lavoro <strong>' + formatDisplayName(activeChar.name) + '</strong>!<br>' +
+                        'Hai gestito tutte le richieste di magazzino della giornata ' + level + '.';
+                    document.getElementById('lcScore').textContent = score;
+                    document.getElementById('lcNextDay').textContent = level + 1;
+                    document.getElementById('levelCompleteScreen').style.display = 'flex';
+                    startScreenMusic('levelComplete');
+                });
+            }
+        }
+
+        function nextDay() {
+            stopScreenMusic();
+            level++;
+            levelTransition = false;
+            endLevelAnim = null;
+            aiutoSpawned = false;
+            cigaretteSpawnedThisLevel = false;
+            cigaretteBreak = null;
+            emails = [];
+            fireballs = [];
+            powerups = [];
+            mailOverflow = Math.max(0, mailOverflow - 60);
+            document.getElementById('levelCompleteScreen').style.display = 'none';
+            generateBackgroundData();
+            addFloatingText(W / 2, H / 2, 'GIORNATA ' + level + '!', '#fde047');
+        }
+
+        function triggerGameOver() {
+            if (endLevelAnim) return;
+            levelTransition = true;
+            stopBackgroundMusic();
+            playGameOverSound();
+            playBossLaughSound();
+            ouchTimer = 140;
+            angryQuote = 'SBAM! TROPPE MAIL!';
+
+            startEndLevelAnimation('lose', () => {
+                gameRunning = false;
+                levelTransition = false;
+
+                const activeChar = getActiveCharacter();
+                let isNewRecord = false;
+                if (score > highScore) {
+                    highScore = score;
+                    recordHolder = activeChar.name;
+                    localStorage.setItem('mailAttack_highScore', String(highScore));
+                    localStorage.setItem('mailAttack_recordHolder', recordHolder);
+                    isNewRecord = true;
+                    if (typeof window.salvaRecordGlobale === 'function') {
+                        window.salvaRecordGlobale(highScore, recordHolder);
+                    }
+                }
+                if (level > bestDay) {
+                    bestDay = level;
+                    localStorage.setItem('mailAttack_bestDay', String(bestDay));
+                }
+                updateRecordsUI();
+
+                document.getElementById('finalScore').textContent = score;
+                document.getElementById('dayReachedValue').textContent = level;
+                document.getElementById('newRecordBadge').style.display = isNewRecord ? 'inline-block' : 'none';
+
+                const laughGrp = document.getElementById('goBossesLaughGroup');
+                const angryGrp = document.getElementById('goBossesAngryGroup');
+                if (laughGrp && angryGrp) {
+                    laughGrp.style.display = isNewRecord ? 'none' : 'block';
+                    angryGrp.style.display = isNewRecord ? 'block' : 'none';
+                }
+
+                const gapEl = document.getElementById('scoreGapMsg');
+                if (gapEl) {
+                    if (isNewRecord) {
+                        gapEl.textContent = 'NUOVO RECORD STABILITO DA ' + activeChar.name + '!';
+                        gapEl.style.color = '#fde047';
+                        gapEl.style.background = 'rgba(22, 101, 52, 0.85)';
+                        gapEl.style.borderColor = '#4ade80';
+                    } else {
+                        const diff = Math.max(1, highScore - score + 1);
+                        gapEl.textContent = 'Ti mancano ' + diff + ' punti per battere il record di ' + recordHolder + '!';
+                        gapEl.style.color = '#fca5a5';
+                        gapEl.style.background = 'rgba(127, 29, 29, 0.72)';
+                        gapEl.style.borderColor = 'rgba(248, 113, 113, 0.65)';
+                    }
+                }
+
+                document.getElementById('gameOverMsg').textContent =
+                    'Troppe email di richieste si sono accumulate sulla scrivania di ' + formatDisplayName(activeChar.name) + '!';
+                document.getElementById('gameOverScreen').style.display = 'flex';
+                startScreenMusic('gameOver');
+            });
+        }
+
+        function startEndLevelAnimation(type, onComplete) {
+            const items = [];
+            const palette = ['#fde047', '#38bdf8', '#4ade80', '#fb923c', '#f472b6', '#c084fc'];
+            if (type === 'win') {
+                for (let i = 0; i < 42; i++) {
+                    const ang = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.2;
+                    const spd = 4.5 + Math.random() * 8.5;
+                    items.push({
+                        kind: i % 5 === 0 ? 'env' : 'confetti',
+                        x: W / 2,
+                        y: H / 2 - 20,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 2.5,
+                        rot: Math.random() * Math.PI * 2,
+                        vrot: (Math.random() - 0.5) * 0.25,
+                        w: i % 5 === 0 ? 34 : 11,
+                        h: i % 5 === 0 ? 22 : 7,
+                        color: palette[i % palette.length]
+                    });
+                }
+            } else {
+                for (let i = 0; i < 38; i++) {
+                    items.push({
+                        kind: i % 2 === 0 ? 'env' : 'confetti',
+                        x: Math.random() * (W - 60) + 30,
+                        y: -30 - Math.random() * 260,
+                        vx: (Math.random() - 0.5) * 2.4,
+                        vy: 4.5 + Math.random() * 5.5,
+                        rot: (Math.random() - 0.5) * 0.8,
+                        vrot: (Math.random() - 0.5) * 0.16,
+                        w: i % 2 === 0 ? 38 : 11,
+                        h: i % 2 === 0 ? 24 : 7,
+                        color: palette[i % palette.length]
+                    });
+                }
+            }
+            endLevelAnim = {
+                type,
+                timer: 0,
+                duration: 300,
+                items,
+                onComplete
+            };
+        }
+
+        function updateEndLevelAnimation() {
+            if (!endLevelAnim) return;
+            endLevelAnim.timer++;
+            if (endLevelAnim.type === 'lose' && endLevelAnim.timer % 8 === 0) {
+                createParticle(patrizio.x + (Math.random() - 0.5) * 24, patrizio.y - 54, '#f8fafc', 3);
+            }
+            endLevelAnim.items.forEach(it => {
+                it.x += it.vx;
+                it.y += it.vy;
+                it.vy += endLevelAnim.type === 'win' ? 0.22 : 0.08;
+                it.rot += it.vrot;
+            });
+            if (endLevelAnim.timer >= endLevelAnim.duration) {
+                const cb = endLevelAnim.onComplete;
+                endLevelAnim = null;
+                if (cb) cb();
+            }
+        }
+
+        function drawEndLevelAnimation() {
+            if (!endLevelAnim) return;
+            const t = endLevelAnim.timer;
+            const isWin = endLevelAnim.type === 'win';
+            const popScale = Math.min(1, t / 14) * (1 + Math.sin(Math.min(1, t / 18) * Math.PI) * 0.14);
+
+            ctx.save();
+            ctx.fillStyle = isWin ? 'rgba(15, 23, 42, 0.42)' : 'rgba(30, 10, 20, 0.48)';
+            ctx.fillRect(0, 0, W, H);
+
+            if (isWin) {
+                ctx.save();
+                ctx.translate(W / 2, H / 2 - 20);
+                ctx.rotate(t * 0.015);
+                for (let r = 0; r < 16; r++) {
+                    ctx.rotate((Math.PI * 2) / 16);
+                    ctx.fillStyle = r % 2 === 0 ? 'rgba(250, 204, 21, 0.28)' : 'rgba(56, 189, 248, 0.2)';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(-28, -360);
+                    ctx.lineTo(28, -360);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                let spotGrad = ctx.createRadialGradient(W / 2, H - 150, 15, W / 2, H - 150, 170);
+                spotGrad.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+                spotGrad.addColorStop(0.6, 'rgba(34, 197, 94, 0.22)');
+                spotGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                ctx.fillStyle = spotGrad;
+                ctx.beginPath();
+                ctx.arc(W / 2, H - 150, 170, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            endLevelAnim.items.forEach(it => {
+                ctx.save();
+                ctx.translate(it.x, it.y);
+                ctx.rotate(it.rot);
+                if (it.kind === 'env') {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = isWin ? '#22c55e' : '#ef4444';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(-it.w / 2, -it.h / 2, it.w, it.h, 4);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(-it.w / 2, -it.h / 2);
+                    ctx.lineTo(0, 2);
+                    ctx.lineTo(it.w / 2, -it.h / 2);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = it.color;
+                    ctx.fillRect(-it.w / 2, -it.h / 2, it.w, it.h);
+                }
+                ctx.restore();
+            });
+
+            function drawFittedBoxText(text, cx, cy, maxW, startSize, minSize, fill, stroke, strokeW) {
+                let sz = startSize;
+                ctx.font = `bold ${sz}px Bangers, cursive`;
+                while (ctx.measureText(text).width > maxW && sz > minSize) {
+                    sz -= 0.5;
+                    ctx.font = `bold ${sz}px Bangers, cursive`;
+                }
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                if (stroke && strokeW > 0) {
+                    ctx.strokeStyle = stroke;
+                    ctx.lineWidth = strokeW;
+                    ctx.strokeText(text, cx, cy);
+                }
+                ctx.fillStyle = fill;
+                ctx.fillText(text, cx, cy);
+            }
+
+            function drawAnimBoss(bx, by, isRight, isDesperate) {
+                ctx.save();
+                const bounce = isDesperate ? Math.sin(t * 0.45 + (isRight ? 1 : 0)) * 5 : Math.abs(Math.sin(t * 0.25 + (isRight ? 1.2 : 0))) * -10;
+                const tilt = isDesperate ? Math.sin(t * 0.5) * 0.08 : Math.sin(t * 0.3) * 0.06;
+                ctx.translate(bx, by + bounce);
+                ctx.rotate(tilt);
+
+                ctx.fillStyle = isRight ? '#475569' : '#334155';
+                ctx.beginPath();
+                ctx.roundRect(-46, 36, 92, 68, 16);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.moveTo(-16, 36);
+                ctx.lineTo(0, 62);
+                ctx.lineTo(16, 36);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = isRight ? '#ea580c' : '#0284c7';
+                ctx.fillRect(-4, 42, 8, 36);
+
+                ctx.fillStyle = isDesperate ? '#f29482' : '#f7cca6';
+                ctx.strokeStyle = isDesperate ? '#b91c1c' : '#c89065';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 38, 44, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                if (!isRight) {
+                    ctx.fillStyle = '#3f2e21';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -28, 38, 18, 0, Math.PI, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = '#f1f5f9';
+                    ctx.fillRect(-38, -10, 8, 22);
+                    ctx.fillRect(30, -10, 8, 22);
+                }
+
+                if (isDesperate) {
+                    ctx.strokeStyle = '#1e1b18';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(-24, -14);
+                    ctx.lineTo(-8, -6);
+                    ctx.moveTo(24, -14);
+                    ctx.lineTo(8, -6);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(-14, -2, 7, 0, Math.PI * 2);
+                    ctx.arc(14, -2, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.arc(-14, -2, 3, 0, Math.PI * 2);
+                    ctx.arc(14, -2, 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const tearDrop = (t * 2.5) % 24;
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(-20, 4 + tearDrop, 4, 0, Math.PI * 2);
+                    ctx.arc(20, 4 + ((tearDrop + 12) % 24), 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#7f1d1d';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 22, 16, 13, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#f29482';
+                    ctx.beginPath();
+                    ctx.arc(-36, -24, 11, 0, Math.PI * 2);
+                    ctx.arc(36, -24, 11, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(-14, -2, 8, Math.PI, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(14, -2, 8, Math.PI, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#7f1d1d';
+                    ctx.beginPath();
+                    ctx.arc(0, 12, 18, 0, Math.PI);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(-15, 12, 30, 5);
+                }
+
+                if (isRight) {
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeRect(-25, -10, 20, 14);
+                    ctx.strokeRect(5, -10, 20, 14);
+                    ctx.beginPath();
+                    ctx.moveTo(-5, -3);
+                    ctx.lineTo(5, -3);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                ctx.beginPath();
+                ctx.roundRect(-52, 74, 104, 22, 7);
+                ctx.fill();
+                ctx.strokeStyle = isDesperate ? '#ef4444' : '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                drawFittedBoxText(
+                    isRight ? 'DI CARLO' : 'DI VINCENZO',
+                    0,
+                    85.5,
+                    92,
+                    13,
+                    9,
+                    isDesperate ? '#fca5a5' : '#fde047',
+                    null,
+                    0
+                );
+
+                const bubbleText = isDesperate
+                    ? (isRight ? 'IMPOSSIBILE!!' : 'NOOOO! BATTUTI!')
+                    : (isRight ? 'HAHAHAHA!' : 'AHAHAHAH!');
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = isDesperate ? '#dc2626' : '#0284c7';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(-62, -84, 124, 30, 10);
+                ctx.fill();
+                ctx.stroke();
+                drawFittedBoxText(
+                    bubbleText,
+                    0,
+                    -68.5,
+                    110,
+                    16,
+                    9.5,
+                    isDesperate ? '#dc2626' : '#0284c7',
+                    null,
+                    0
+                );
+
+                ctx.restore();
+            }
+
+            function drawAnimHero(hx, hy, isCelebrating) {
+                const ch = getActiveCharacter();
+                ctx.save();
+                const jumpY = isCelebrating ? -Math.abs(Math.sin(t * 0.22)) * 28 : Math.sin(t * 0.4) * 3;
+                ctx.translate(hx, hy + jumpY);
+
+                ctx.fillStyle = ch.shirt;
+                ctx.beginPath();
+                ctx.roundRect(-28, 16, 56, 48, 12);
+                ctx.fill();
+                ctx.fillStyle = ch.trim;
+                ctx.beginPath();
+                ctx.moveTo(-12, 16);
+                ctx.lineTo(0, 32);
+                ctx.lineTo(12, 16);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = ch.shirt;
+                ctx.lineWidth = 10;
+                ctx.lineCap = 'round';
+                if (isCelebrating) {
+                    const wave = Math.sin(t * 0.35) * 8;
+                    ctx.beginPath();
+                    ctx.moveTo(-24, 24);
+                    ctx.lineTo(-44, -18 + wave);
+                    ctx.moveTo(24, 24);
+                    ctx.lineTo(44, -18 - wave);
+                    ctx.stroke();
+                    ctx.fillStyle = '#e8b88a';
+                    ctx.beginPath();
+                    ctx.arc(-44, -20 + wave, 7, 0, Math.PI * 2);
+                    ctx.arc(44, -20 - wave, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.moveTo(-24, 24);
+                    ctx.lineTo(-32, -16);
+                    ctx.moveTo(24, 24);
+                    ctx.lineTo(32, -16);
+                    ctx.stroke();
+                    ctx.fillStyle = '#e8b88a';
+                    ctx.beginPath();
+                    ctx.arc(-28, -20, 7, 0, Math.PI * 2);
+                    ctx.arc(28, -20, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = '#e8b88a';
+                ctx.strokeStyle = '#8a4a3a';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.ellipse(0, -10, 24, 28, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = ch.hair || '#3a2a1a';
+                ctx.beginPath();
+                ctx.ellipse(0, -28, 24, 12, 0, Math.PI, Math.PI * 2);
+                ctx.fill();
+
+                if (isCelebrating) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(-8, -12, 4.5, 0, Math.PI * 2);
+                    ctx.arc(8, -12, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.arc(-8, -12, 2.2, 0, Math.PI * 2);
+                    ctx.arc(8, -12, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(0, 2, 11, 0, Math.PI);
+                    ctx.fill();
+                } else {
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(-12, -16);
+                    ctx.lineTo(-4, -8);
+                    ctx.moveTo(-4, -16);
+                    ctx.lineTo(-12, -8);
+                    ctx.moveTo(4, -16);
+                    ctx.lineTo(12, -8);
+                    ctx.moveTo(12, -16);
+                    ctx.lineTo(4, -8);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#7f1d1d';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 5, 9, 7, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const heroQuote = isCelebrating
+                    ? 'EVVIVA! CE L\'HO FATTA!'
+                    : 'NOOO! TROPPE MAIL!';
+                ctx.fillStyle = isCelebrating ? '#fef9c3' : '#fee2e2';
+                ctx.strokeStyle = isCelebrating ? '#16a34a' : '#dc2626';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(-84, -76, 168, 30, 10);
+                ctx.fill();
+                ctx.stroke();
+                drawFittedBoxText(
+                    heroQuote,
+                    0,
+                    -60.5,
+                    152,
+                    15.5,
+                    9.5,
+                    isCelebrating ? '#15803d' : '#b91c1c',
+                    null,
+                    0
+                );
+
+                ctx.restore();
+            }
+
+            drawAnimBoss(135, H - 175, false, isWin);
+            drawAnimBoss(W - 135, H - 175, true, isWin);
+            drawAnimHero(W / 2, H - 155, isWin);
+
+            ctx.save();
+            ctx.translate(W / 2, 165);
+            ctx.rotate(isWin ? -0.05 : 0.05);
+            ctx.scale(popScale, popScale);
+
+            const bannerText = isWin ? 'GIORNATA ' + level + ' COMPLETATA!' : 'CASELLA PIENA!';
+            ctx.font = 'bold 54px Bangers, cursive';
+            const bw = Math.min(W - 60, ctx.measureText(bannerText).width + 64);
+
+            ctx.fillStyle = isWin ? 'rgba(6, 95, 70, 0.94)' : 'rgba(127, 29, 29, 0.94)';
+            ctx.strokeStyle = isWin ? '#fde047' : '#fb923c';
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.roundRect(-bw / 2, -40, bw, 80, 18);
+            ctx.fill();
+            ctx.stroke();
+
+            drawFittedBoxText(
+                bannerText,
+                0,
+                2,
+                bw - 36,
+                54,
+                24,
+                isWin ? '#fde047' : '#ffffff',
+                '#0f172a',
+                6
+            );
+            ctx.restore();
+            ctx.restore();
+        }
+
+        function update() {
+            if (endLevelAnim) {
+                frameCount++;
+                updateEndLevelAnimation();
+                return;
+            }
+            if (!gameRunning || gamePaused || levelTransition) return;
+
+            frameCount++;
+            warningPulse += 0.1;
+
+            if (shakeTimer > 0) shakeTimer--;
+            if (ouchTimer > 0) ouchTimer--;
+            if (shieldTimer > 0) shieldTimer--;
+            if (rapidFireTimer > 0) rapidFireTimer--;
+
+            if (comboTimer > 0) {
+                comboTimer--;
+                if (comboTimer === 0) comboCount = 0;
+            }
+
+            if (lucaActive) {
+                lucaTimer--;
+                lucaBobTimer += 0.25;
+                if (lucaTimer <= 0) {
+                    lucaActive = false;
+                    addFloatingText(patrizio.x + LUCA_OFFSET, patrizio.y - 40, formatDisplayName(currentHelperProfile.name).toUpperCase() + ' TORNA AL SUO POSTO!', '#38bdf8');
+                }
+            }
+
+            const rightLimit = lucaActive ? (W - 45 - LUCA_OFFSET) : (W - 45);
+            if (keys['ArrowLeft'] || keys['KeyA']) {
+                patrizio.x = Math.max(45, patrizio.x - patrizio.speed);
+                patrizio.bobTimer += 0.3;
+            }
+            if (keys['ArrowRight'] || keys['KeyD']) {
+                patrizio.x = Math.min(rightLimit, patrizio.x + patrizio.speed);
+                patrizio.bobTimer += 0.3;
+            }
+
+            if (keys['Space']) {
+                shoot();
+            } else {
+                chargedShotTimer = Math.min(CHARGE_TIME_NEEDED, chargedShotTimer + 1);
+            }
+
+            let spawnRate = Math.max(30, 88 - level * 8);
+            if (frameCount % spawnRate === 0) {
+                emails.push(createEmail());
+            }
+
+            if (!cigaretteSpawnedThisLevel && !cigaretteBreak && frameCount > 360 && Math.random() < 0.0025) {
+                spawnCigaretteBreak();
+            }
+
+            if (frameCount % 620 === 310 && powerups.length < 1) {
+                spawnRandomPowerup();
+            }
+
+            if (cigaretteBreak) {
+                cigaretteBreak.y += cigaretteBreak.speed;
+                cigaretteBreak.wobble += cigaretteBreak.wobbleSpeed;
+                cigaretteBreak.x += Math.sin(cigaretteBreak.wobble) * cigaretteBreak.wobbleAmount;
+                cigaretteBreak.x = Math.max(45, Math.min(W - 45, cigaretteBreak.x));
+
+                if (cigaretteBreak.y > H + 40) {
+                    cigaretteBreak = null;
+                }
+            }
+
+            for (let i = powerups.length - 1; i >= 0; i--) {
+                let pu = powerups[i];
+                pu.y += pu.speed;
+                pu.wobble += 0.04;
+                pu.x += Math.sin(pu.wobble) * 1.4;
+                pu.x = Math.max(45, Math.min(W - 45, pu.x));
+
+                if (pu.y > H + 40) {
+                    powerups.splice(i, 1);
+                }
+            }
+
+            for (let i = fireballs.length - 1; i >= 0; i--) {
+                let fb = fireballs[i];
+                fb.trail.push({ x: fb.x, y: fb.y, life: 1 });
+                if (fb.trail.length > 8) fb.trail.shift();
+                fb.trail.forEach(t => t.life -= 0.12);
+
+                fb.y -= fb.speed;
+                if (frameCount % 2 === 0) {
+                    createFireParticle(fb.x, fb.y + 4);
+                }
+
+                if (fb.y < -30) {
+                    fireballs.splice(i, 1);
+                    continue;
+                }
+
+                if (cigaretteBreak &&
+                    Math.abs(fb.x - cigaretteBreak.x) < (cigaretteBreak.width / 2 + fb.radius) &&
+                    Math.abs(fb.y - cigaretteBreak.y) < (cigaretteBreak.height / 2 + fb.radius)) {
+                    let cx = cigaretteBreak.x;
+                    let cy = cigaretteBreak.y;
+                    cigaretteBreak = null;
+                    if (!fb.charged) fireballs.splice(i, 1);
+                    triggerCigaretteExplosion(cx, cy);
+                    checkDayCompletion();
+                    continue;
+                }
+
+                let hitPowerup = false;
+                for (let p = powerups.length - 1; p >= 0; p--) {
+                    let pu = powerups[p];
+                    if (Math.abs(fb.x - pu.x) < (pu.width / 2 + fb.radius) &&
+                        Math.abs(fb.y - pu.y) < (pu.height / 2 + fb.radius)) {
+                        playPowerupSound();
+                        createParticle(pu.x, pu.y, pu.color, 14);
+                        if (pu.type === 'shield') {
+                            shieldTimer = 480;
+                            addFloatingText(pu.x, pu.y - 20, 'RISPOSTA AUTOMATICA ATTIVA!', '#38bdf8');
+                        } else if (pu.type === 'coffee') {
+                            rapidFireTimer = 420;
+                            addFloatingText(pu.x, pu.y - 20, 'CAFFÈ TURBO! FUOCO RAPIDO!', '#fbbf24');
+                        }
+                        powerups.splice(p, 1);
+                        if (!fb.charged) {
+                            fireballs.splice(i, 1);
+                            hitPowerup = true;
+                        }
+                        break;
+                    }
+                }
+                if (hitPowerup) continue;
+
+                for (let j = emails.length - 1; j >= 0; j--) {
+                    let em = emails[j];
+                    if (Math.abs(fb.x - em.x) < (em.width / 2 + fb.radius) &&
+                        Math.abs(fb.y - em.y) < (em.height / 2 + fb.radius)) {
+
+                        if (em.isSpam) {
+                            playOuchSound();
+                            shakeTimer = 16;
+                            ouchTimer = 70;
+                            angryQuote = 'AHIA! ERA SPAM!';
+                            comboCount = 0;
+                            mailOverflow = Math.min(MAIL_OVERFLOW_MAX, mailOverflow + 40);
+                            createParticle(em.x, em.y, '#c084fc', 16);
+                            addFloatingText(em.x, em.y - 20, 'VIRUS SPAM! +40 ACCUMULO!', '#e879f9');
+                            emails.splice(j, 1);
+                            fireballs.splice(i, 1);
+                            if (mailOverflow >= MAIL_OVERFLOW_MAX) {
+                                triggerGameOver();
+                            }
+                            break;
+                        }
+
+                        playExplosionSound();
+                        createParticle(em.x, em.y, '#f97316', 12);
+                        burningEmails.push({
+                            x: em.x,
+                            y: em.y,
+                            width: em.width,
+                            height: em.height,
+                            rotation: em.rotation,
+                            burnLife: 1
+                        });
+
+                        if (em.isHelp) {
+                            currentHelperProfile = em.helperProfile || getNextHelperProfile();
+                            lucaActive = true;
+                            lucaTimer = 600;
+                            const helperNameUpper = currentHelperProfile.name.toUpperCase();
+                            addFloatingText(em.x, em.y - 20, 'ARRIVA ' + helperNameUpper + ' IN AIUTO!', '#4ade80');
+                            angryQuote = 'GRAZIE ' + helperNameUpper + '!';
+                        }
+
+                        comboCount++;
+                        comboTimer = 110;
+                        let mult = Math.min(4, 1 + Math.floor(comboCount / 4));
+                        let earned = em.points * mult;
+                        score += earned;
+                        mailOverflow = Math.max(0, mailOverflow - 4);
+                        addFloatingText(em.x, em.y - 10, '+' + earned + (mult > 1 ? ' (x' + mult + ')' : ''), '#fde047');
+
+                        emails.splice(j, 1);
+                        fb.pierceLeft--;
+                        if (fb.pierceLeft <= 0) {
+                            fireballs.splice(i, 1);
+                        }
+                        checkDayCompletion();
+                        break;
+                    }
+                }
+            }
+
+            for (let i = emails.length - 1; i >= 0; i--) {
+                let em = emails[i];
+                em.y += em.speed;
+                em.wobble += em.wobbleSpeed;
+                em.x += Math.sin(em.wobble) * em.wobbleAmount;
+                em.x = Math.max(50, Math.min(W - 50, em.x));
+
+                if (em.y > H - 105) {
+                    if (em.isSpam) {
+                        addFloatingText(em.x, H - 125, 'SPAM EVITATO! +15 PT', '#c084fc');
+                        score += 15;
+                        emails.splice(i, 1);
+                        checkDayCompletion();
+                        continue;
+                    }
+
+                    if (shieldTimer > 0) {
+                        createParticle(em.x, H - 115, '#38bdf8', 8);
+                        addFloatingText(em.x, H - 125, 'BLOCCATA! 🛡️', '#7dd3fc');
+                        emails.splice(i, 1);
+                        continue;
+                    }
+
+                    playOuchSound();
+                    shakeTimer = 12;
+                    ouchTimer = 65;
+                    const quotes = ['GRRR! BASTA MAIL!', 'ANCORA RICHIESTE?!', 'NON CE LA FACCIO PIÙ!', 'DI VINCENZO BASTA!'];
+                    angryQuote = quotes[Math.floor(Math.random() * quotes.length)];
+                    comboCount = 0;
+
+                    let penalty = em.weight * 14;
+                    mailOverflow = Math.min(MAIL_OVERFLOW_MAX, mailOverflow + penalty);
+                    createParticle(em.x, H - 110, '#ef4444', 10);
+                    addFloatingText(em.x, H - 125, '+' + penalty + ' ACCUMULO!', '#f87171');
+                    emails.splice(i, 1);
+
+                    if (mailOverflow >= MAIL_OVERFLOW_MAX * 0.75) {
+                        playBarWarningSound();
+                    }
+
+                    if (mailOverflow >= MAIL_OVERFLOW_MAX) {
+                        triggerGameOver();
+                        return;
+                    }
+                }
+            }
+
+            for (let i = burningEmails.length - 1; i >= 0; i--) {
+                burningEmails[i].burnLife -= 0.07;
+                if (burningEmails[i].burnLife <= 0) {
+                    burningEmails.splice(i, 1);
+                }
+            }
+        }
+
+        function draw() {
+            ctx.save();
+            if (shakeTimer > 0) {
+                ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+            }
+
+            drawBackground();
+
+            if (cigaretteBreak) {
+                drawCigaretteBreak(cigaretteBreak);
+            }
+
+            powerups.forEach(drawPowerup);
+            emails.forEach(drawEmail);
+            burningEmails.forEach(drawBurningEmail);
+            fireballs.forEach(drawFireball);
+
+            drawPatrizio();
+            if (lucaActive) {
+                drawLuca();
+            }
+            drawDesk();
+
+            drawPuffClouds();
+            drawParticles();
+            drawFloatingTexts();
+
+            drawHUD();
+            drawDayBadge();
+            drawActivePowerupBadges();
+            drawCombo();
+
+            if (endLevelAnim) {
+                drawEndLevelAnimation();
+            }
+
+            ctx.restore();
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            initAudio();
+            stopScreenMusic();
+            score = 0;
+            mailOverflow = 0;
+            level = 1;
+            frameCount = 0;
+            emails = [];
+            fireballs = [];
+            particles = [];
+            puffClouds = [];
+            burningEmails = [];
+            powerups = [];
+            floatingTexts = [];
+            comboCount = 0;
+            comboTimer = 0;
+            ouchTimer = 0;
+            shieldTimer = 0;
+            rapidFireTimer = 0;
+            chargedShotTimer = 0;
+            cigaretteBreak = null;
+            cigaretteSpawnedThisLevel = false;
+            lucaActive = false;
+            lucaTimer = 0;
+            aiutoSpawned = false;
+            gamePaused = false;
+            levelTransition = false;
+            endLevelAnim = null;
+            gameRunning = true;
+
+            initPatrizio();
+            generateBackgroundData();
+
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameOverScreen').style.display = 'none';
+            document.getElementById('pauseScreen').style.display = 'none';
+            document.getElementById('levelCompleteScreen').style.display = 'none';
+
+            startBackgroundMusic();
+            resizeGameContainer();
+        }
+
+        function togglePause() {
+            if (!gameRunning || levelTransition) return;
+            gamePaused = !gamePaused;
+            document.getElementById('pauseScreen').style.display = gamePaused ? 'flex' : 'none';
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'ControlLeft' || e.code === 'ControlRight') {
+                e.preventDefault();
+                togglePause();
+                return;
+            }
+            if (e.code === 'Space') {
+                const activeTag = document.activeElement ? document.activeElement.tagName : '';
+                if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+                    e.preventDefault();
+                }
+            }
+            keys[e.code] = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        function bindHoldButton(id, keyCode, onPress) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            const start = (e) => {
+                e.preventDefault();
+                keys[keyCode] = true;
+                if (onPress) onPress();
+            };
+            const end = (e) => {
+                e.preventDefault();
+                keys[keyCode] = false;
+            };
+            btn.addEventListener('mousedown', start);
+            btn.addEventListener('mouseup', end);
+            btn.addEventListener('mouseleave', end);
+            btn.addEventListener('touchstart', start, { passive: false });
+            btn.addEventListener('touchend', end, { passive: false });
+            btn.addEventListener('touchcancel', end, { passive: false });
+        }
+
+        bindHoldButton('btnLeft', 'ArrowLeft');
+        bindHoldButton('btnRight', 'ArrowRight');
+        bindHoldButton('btnFire', 'Space', () => shoot());
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!gameRunning || gamePaused || levelTransition) return;
+            const rect = canvas.getBoundingClientRect();
+            const clickX = ((e.clientX - rect.left) / rect.width) * W;
+            const rightLimit = lucaActive ? (W - 45 - LUCA_OFFSET) : (W - 45);
+            patrizio.x = Math.max(45, Math.min(rightLimit, clickX));
+            shoot();
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!gameRunning || gamePaused || levelTransition) return;
+            if (e.buttons > 0 || e.pointerType === 'touch') {
+                const rect = canvas.getBoundingClientRect();
+                const moveX = ((e.clientX - rect.left) / rect.width) * W;
+                const rightLimit = lucaActive ? (W - 45 - LUCA_OFFSET) : (W - 45);
+                patrizio.x = Math.max(45, Math.min(rightLimit, moveX));
+            }
+        });
+
+        initPatrizio();
+        generateBackgroundData();
+        drawCharacterPreview();
+        resizeGameContainer();
+        gameLoop();
+    </script>
+
+    <!-- COLLEGAMENTO RECORD GLOBALE FIREBASE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            databaseURL: "https://m-il-attack-default-rtdb.europe-west1.firebasedatabase.app/"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const recordRef = ref(db, 'globalRecord');
+
+        onValue(recordRef, (snapshot) => {
+            const val = snapshot.val();
+            if (val && typeof val.score === 'number' && val.score >= highScore) {
+                highScore = val.score;
+                recordHolder = (val.holder || 'ANONIMO').toUpperCase();
+                localStorage.setItem('mailAttack_highScore', String(highScore));
+                localStorage.setItem('mailAttack_recordHolder', recordHolder);
+                updateRecordsUI();
+            }
+        });
+
+        window.salvaRecordGlobale = function(nuovoPunteggio, nomeGiocatore) {
+            runTransaction(recordRef, (currentData) => {
+                if (!currentData || typeof currentData.score !== 'number' || nuovoPunteggio > currentData.score) {
+                    return {
+                        score: nuovoPunteggio,
+                        holder: (nomeGiocatore || 'ANONIMO').toUpperCase()
+                    };
+                }
+                return currentData;
+            }).catch((err) => {
+                console.warn("Errore salvataggio record globale:", err);
+            });
+        };
+    </script>
+</body>
+</html>
